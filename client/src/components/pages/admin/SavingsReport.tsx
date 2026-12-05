@@ -4,7 +4,6 @@ import { SavingsHeader } from '../../../features/savings/components/SavingsHeade
 import { SavingsTrendChart } from '../../../features/savings/components/SavingsTrendChart';
 import { SavingsBreakdownTable } from '../../../features/savings/components/SavingsBreakdownTable';
 import { YoYComparison } from '../../../features/savings/components/YoYComparison';
-import { KeyAchievements } from '../../../features/savings/components/KeyAchievements';
 import { ExportReportModal } from '../../../features/dashboard/components/ExportReportModal';
 import { useSavingsYoY } from '../../../features/savings/hooks';
 
@@ -65,7 +64,6 @@ export default function SavingsReport() {
         {/* Right Column (Span 1) */}
         <div className="col-span-1 space-y-6">
           <YoYComparison filters={filters} />
-          <KeyAchievements filters={filters} />
         </div>
       </div>
 

@@ -123,7 +123,7 @@ export function YoYComparison({ filters }: YoYComparisonProps) {
         return (
           <div className="p-4 bg-red-50 border border-red-200 rounded-xl text-center">
             <span className="text-[10px] font-bold text-red-700 uppercase tracking-widest block mb-1">
-              Konsumsi Di Atas Baseline
+              Consumption Above Baseline
             </span>
             <div className="text-2xl font-black text-red-800">
               {deltaDisplay}
