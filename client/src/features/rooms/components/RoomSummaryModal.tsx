@@ -110,7 +110,8 @@ export function RoomSummaryModal({
 
   const isSpecialStatus =
     room.status === "Tidak tersedia" ||
-    room.status === "Kapasitas belum dikonfigurasi";
+    room.status === "Kapasitas belum dikonfigurasi" ||
+    Boolean(room.is_stale);
 
   const progressPct =
     room.occupancy_pct_display !== null && room.occupancy_pct_display !== undefined
@@ -180,7 +181,7 @@ export function RoomSummaryModal({
               </div>
               {isSpecialStatus ? (
                 <p className="text-xs text-secondary font-medium">
-                  {room.status === "Tidak tersedia"
+                  {room.status === "Tidak tersedia" || room.is_stale
                     ? "Data unavailable"
                     : "Capacity not configured"}
                 </p>
@@ -213,7 +214,7 @@ export function RoomSummaryModal({
               </div>
               {isSpecialStatus ? (
                 <p className="text-xs text-secondary font-medium">
-                  {room.status === "Tidak tersedia"
+                  {room.status === "Tidak tersedia" || room.is_stale
                     ? "Data unavailable"
                     : "Capacity not configured"}
                 </p>
