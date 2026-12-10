@@ -14,6 +14,9 @@ export const useCameraList = (params?: any) => {
   return useQuery({
     queryKey: cameraKeys.list(params),
     queryFn: () => api.getCameras(params),
+    refetchInterval: 15000,
+    staleTime: 5000,
+    refetchIntervalInBackground: false,
   });
 };
 

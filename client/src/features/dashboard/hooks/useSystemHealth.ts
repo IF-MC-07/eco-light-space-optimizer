@@ -80,6 +80,9 @@ export function useSystemHealthStatus() {
         const cameraRoomIds = cameras.map((c: any) => String(c.room_id)).filter(Boolean);
         const cameraRooms = cameraRoomIds.map((id) => roomMap.get(id)).filter(Boolean);
 
+        const hasFreshCameraRoom = cameraRooms.some(
+          (r: any) => !r.is_stale && r.status !== 'Tidak tersedia'
+        );
         const timestamps = cameraRooms
           .map((r: any) => (r.updated_at ? new Date(r.updated_at).getTime() : 0))
           .filter((t: number) => !isNaN(t) && t > 0);
@@ -96,17 +99,17 @@ export function useSystemHealthStatus() {
         } else {
           const latestTimestamp = Math.max(...timestamps);
           const ageMinutes = Math.floor((Date.now() - latestTimestamp) / 60000);
-          const isStale = ageMinutes > DETECTION_STALE_MINUTES;
+          const isStale = !hasFreshCameraRoom || ageMinutes > DETECTION_STALE_MINUTES;
 
           if (isStale) {
-            // Kamera aktif tetapi deteksi basi -> Perhatian ("data deteksi {n} jam lalu")
+            // Kamera aktif tetapi deteksi basi -> Perhatian ("data deteksi basi ...")
             const relativeText = formatRelativeTime(new Date(latestTimestamp).toISOString());
             camComponent = {
               id: 'cameras',
               name: 'Surveillance Cameras',
               status: 'warning',
               statusLabel: 'Warning',
-              lastSeenText: `detection data ${relativeText}`,
+              lastSeenText: `detection data stale (${relativeText})`,
               isIssue: true,
             };
           } else {
@@ -136,6 +139,9 @@ export function useSystemHealthStatus() {
         isIssue: false,
       };
     } else {
+      const hasFreshDetection = rooms.some(
+        (r: any) => !r.is_stale && r.status !== 'Tidak tersedia'
+      );
       const timestamps = rooms
         .map((r: any) => (r.updated_at ? new Date(r.updated_at).getTime() : 0))
         .filter((t: number) => !isNaN(t) && t > 0);
@@ -153,13 +159,13 @@ export function useSystemHealthStatus() {
         const latestTimestamp = Math.max(...timestamps);
         const ageMinutes = Math.floor((Date.now() - latestTimestamp) / 60000);
         const relativeText = formatRelativeTime(new Date(latestTimestamp).toISOString());
-        const isStale = ageMinutes > DETECTION_STALE_MINUTES;
+        const isStale = !hasFreshDetection || ageMinutes > DETECTION_STALE_MINUTES;
         detComponent = {
           id: 'detection',
           name: 'Occupancy Detection Service',
           status: isStale ? 'warning' : 'normal',
           statusLabel: isStale ? 'Warning' : 'Normal',
-          lastSeenText: `Last seen ${relativeText}`,
+          lastSeenText: isStale ? `Stale · Last seen ${relativeText}` : `Last seen ${relativeText}`,
           isIssue: isStale,
         };
       }
