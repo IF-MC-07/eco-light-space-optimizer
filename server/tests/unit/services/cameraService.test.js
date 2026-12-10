@@ -1,5 +1,10 @@
 import { jest } from '@jest/globals';
 
+const mockCamera = (data) => ({
+  ...data,
+  toJSON: () => ({ ...data }),
+});
+
 const mockModel = {
   findAll: jest.fn(),
   findByPk: jest.fn(),
@@ -37,10 +42,14 @@ describe('cameraService', () => {
 
   describe('getAll()', () => {
     it('mengembalikan semua data (happy path)', async () => {
-      mockModel.findAll.mockResolvedValue([{ id: 1 }, { id: 2 }]);
+      mockModel.findAll.mockResolvedValue([
+        mockCamera({ id: 1, ip_address: 'url-1', camera_hash: 'hash-1' }),
+        mockCamera({ id: 2, ip_address: 'url-2', camera_hash: 'hash-2' }),
+      ]);
       if (service.getAll) {
         const result = await service.getAll();
         expect(result).toBeDefined();
+        expect(result.every(camera => !('ip_address' in camera) && !('camera_hash' in camera))).toBe(true);
         expect(mockModel.findAll).toHaveBeenCalled();
       }
     });
@@ -53,9 +62,23 @@ describe('cameraService', () => {
     });
   });
 
+  describe('getAllRaw()', () => {
+    it('meneruskan data apa adanya termasuk camera_hash', async () => {
+      const cameras = [
+        mockCamera({ id: 1, ip_address: 'url-1', camera_hash: 'hash-1' }),
+      ];
+      mockModel.findAll.mockResolvedValue(cameras);
+
+      const result = await service.getAllRaw();
+
+      expect(result).toBe(cameras);
+      expect(result[0].camera_hash).toBe('hash-1');
+    });
+  });
+
   describe('getById()', () => {
     it('mengembalikan data jika ditemukan', async () => {
-      mockModel.findByPk.mockResolvedValue({ id: 1 });
+      mockModel.findByPk.mockResolvedValue(mockCamera({ id: 1 }));
       if (service.getById) {
         const result = await service.getById(1);
         expect(result).toBeDefined();
@@ -77,7 +100,7 @@ describe('cameraService', () => {
 
   describe('create()', () => {
     it('berhasil membuat data baru', async () => {
-      mockModel.create.mockResolvedValue({ id: 1, name: 'Test' });
+      mockModel.create.mockResolvedValue(mockCamera({ id: 1, name: 'Test' }));
       if (service.create) {
         const result = await service.create({ name: 'Test' });
         expect(result).toBeDefined();
