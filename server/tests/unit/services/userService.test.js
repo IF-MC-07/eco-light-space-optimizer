@@ -1,5 +1,10 @@
 import { jest } from '@jest/globals';
 
+const mockUserInstance = (data) => ({
+  ...data,
+  toJSON: () => ({ ...data }),
+});
+
 const mockModel = {
   findAll: jest.fn(),
   findByPk: jest.fn(),
@@ -77,7 +82,7 @@ describe('userService', () => {
 
   describe('create()', () => {
     it('berhasil membuat data baru', async () => {
-      mockModel.create.mockResolvedValue({ id: 1, name: 'Test' });
+      mockModel.create.mockResolvedValue(mockUserInstance({ id: 1, name: 'Test' }));
       if (service.create) {
         const result = await service.create({ name: 'Test' });
         expect(result).toBeDefined();

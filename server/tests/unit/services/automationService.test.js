@@ -8,9 +8,15 @@ const mockLightControl = {
   findAll: jest.fn(),
 };
 
+const mockZone = {
+  findByPk: jest.fn(),
+};
+
 const mockDb = {
   default: {
     LightControl: mockLightControl,
+    Zone: mockZone,
+    Room: {},
     IotDevice: {}
   }
 };
@@ -25,6 +31,9 @@ const mockMqttService = {
 // 3. Register mocks
 jest.unstable_mockModule('../../../app/models/index.js', () => mockDb);
 jest.unstable_mockModule('../../../app/services/mqttService.js', () => mockMqttService);
+jest.unstable_mockModule('../../../app/utils/simulationGuard.js', () => ({
+  isSimulatedRoom: jest.fn().mockResolvedValue(false),
+}));
 
 // 4. Import dynamic
 const automationServiceModule = await import('../../../app/services/automationService.js');
@@ -35,6 +44,12 @@ describe('Automation Service', () => {
     jest.clearAllMocks();
     automationService.timers.clear();
     automationService.lastActionTime.clear();
+    mockLightControl.findAll.mockReset().mockResolvedValue([]);
+    mockZone.findByPk.mockReset().mockImplementation(async (zoneId, options = {}) => ({
+      zone_id: zoneId,
+      room_id: 'ROM-001',
+      ...(options.attributes ? {} : { Room: { room_id: 'ROM-001' } }),
+    }));
   });
 
   describe('handleDetection()', () => {
@@ -46,7 +61,7 @@ describe('Automation Service', () => {
     it('menghidupkan lampu dan membatalkan timer jika occupancy > 0', async () => {
       const mockControl = {
         light_status: 'off',
-        device_id: 1,
+        device_id: 'DEV-01',
         relay_channel: 1,
         update: jest.fn().mockResolvedValue(true)
       };
@@ -66,11 +81,34 @@ describe('Automation Service', () => {
       // MQTT harus dipublish
       expect(mockMqttService.default.publish).toHaveBeenCalledWith(
         automationService.config.controlTopic,
-        { device_id: 1, relay_channel: 1, action: 'ON' }
+        {
+          device_id: 'DEV-01',
+          relay_channel: 1,
+          action: 'ON',
+          source: 'automation',
+          zone_id: 10,
+        }
+      );
+      expect(mockMqttService.default.publish).toHaveBeenCalledWith(
+        'devices/ROM-001/light/1',
+        {
+          command: 'ON',
+          zone_id: 10,
+          relay_channel: 1,
+          source: 'ai_automation',
+        }
       );
     });
 
     it('membuat timer untuk mematikan lampu jika occupancy == 0', async () => {
+      const mockControl = {
+        light_status: 'on',
+        device_id: 'DEV-01',
+        relay_channel: 1,
+        update: jest.fn().mockResolvedValue(true)
+      };
+      mockLightControl.findAll.mockResolvedValue([mockControl]);
+
       await automationService.handleDetection({ zone_id: 11, occupancy_count: 0 });
 
       // Timer harus diset
@@ -79,27 +117,20 @@ describe('Automation Service', () => {
       // Lampu belum dimatikan saat timer baru diset
       expect(mockLightControl.findAll).not.toHaveBeenCalled();
 
-      // Setup mock data untuk ketika timer habis
-      const mockControl = {
-        light_status: 'on',
-        device_id: 1,
-        relay_channel: 1,
-        update: jest.fn().mockResolvedValue(true)
-      };
-      mockLightControl.findAll.mockResolvedValue([mockControl]);
-
-      // Majukan waktu melewati timeout (default 5 mins)
-      jest.advanceTimersByTime(5 * 60 * 1000 + 1000);
-
-      // Kita butuh await tambahan karena isi setTimeout adalah async function
-      await Promise.resolve();
-      await Promise.resolve();
+      await jest.advanceTimersByTimeAsync(automationService.config.occupancyTimeoutMs);
 
       expect(mockControl.update).toHaveBeenCalledWith(expect.objectContaining({ light_status: 'off' }));
       expect(mockMqttService.default.publish).toHaveBeenCalledWith(
         automationService.config.controlTopic,
-        { device_id: 1, relay_channel: 1, action: 'OFF' }
+        {
+          device_id: 'DEV-01',
+          relay_channel: 1,
+          action: 'OFF',
+          source: 'automation',
+          zone_id: 11,
+        }
       );
+      expect(automationService.timers.has(11)).toBeFalsy();
     });
   });
 
@@ -114,21 +145,23 @@ describe('Automation Service', () => {
       mockLightControl.findAll.mockResolvedValue([mockControl]);
 
       // Eksekusi pertama
-      await automationService._triggerLightAction(20, 'ON');
+      await automationService.triggerLightAction(20, 'ON');
       expect(mockControl.update).toHaveBeenCalledTimes(1);
+      expect(mockMqttService.default.publish).toHaveBeenCalledTimes(2);
 
       // Eksekusi kedua secara instan (akan kena debounce)
-      await automationService._triggerLightAction(20, 'ON');
-      expect(mockControl.update).toHaveBeenCalledTimes(1); // Tetap 1
+      await automationService.triggerLightAction(20, 'ON');
+      expect(mockControl.update).toHaveBeenCalledTimes(1);
+      expect(mockMqttService.default.publish).toHaveBeenCalledTimes(2);
 
-      // Majukan waktu di atas debounceTime (3000ms)
-      jest.setSystemTime(jest.getRealSystemTime() + 4000);
+      await jest.advanceTimersByTimeAsync(automationService.debounceTime + 1);
       
       // Update mock control status supaya bisa trigger lagi
       mockControl.light_status = 'off';
 
-      await automationService._triggerLightAction(20, 'ON');
+      await automationService.triggerLightAction(20, 'ON');
       expect(mockControl.update).toHaveBeenCalledTimes(2);
+      expect(mockMqttService.default.publish).toHaveBeenCalledTimes(4);
     });
   });
 });

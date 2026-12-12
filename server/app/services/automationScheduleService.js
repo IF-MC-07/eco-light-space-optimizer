@@ -22,7 +22,9 @@ export const create = async (data) => {
   const schedule = await AutomationSchedule.create(data);
   
   // Reload scheduler setelah schedule baru dibuat
-  automationScheduler.reloadAll();
+  automationScheduler.reloadAll().catch((error) => {
+    console.error('[AutomationScheduleService] Failed to reload scheduler after create:', error);
+  });
   
   return schedule;
 };
