@@ -92,7 +92,8 @@ export const useZone = (cameraId: string) => {
       const payload: Partial<Zone>[] = zonas.map(z => {
         // Strip out the temporary zone_id for new entries
         const { zone_id, ...rest } = z;
-        return (zone_id && !zone_id.startsWith('TEMP-')) ? { zone_id, ...rest } : rest;
+        const zonePayload = { ...rest, camera_id: cameraId };
+        return (zone_id && !zone_id.startsWith('TEMP-')) ? { zone_id, ...zonePayload } : zonePayload;
       });
 
       await apiSaveZone(payload);

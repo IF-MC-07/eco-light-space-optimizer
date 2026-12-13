@@ -33,6 +33,8 @@ const service = serviceModule.default || serviceModule;
 describe('automationScheduleService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockModel.findAll.mockReset();
+    mockModel.findAll.mockResolvedValue([]);
   });
 
   describe('getAll()', () => {

@@ -21,6 +21,7 @@ export const getAll = async (roomId) => {
   return cameras.map(cam => {
     const data = cam.toJSON();
     delete data.ip_address;
+    delete data.camera_hash;
     return data;
   });
 };

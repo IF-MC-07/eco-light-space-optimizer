@@ -6,6 +6,9 @@ export const useDevices = (roomId?: string) => {
   return useQuery({
     queryKey: ['iot-devices', 'list', roomId],
     queryFn: () => iotDeviceApi.getAll(roomId),
+    refetchInterval: 15000,
+    staleTime: 5000,
+    refetchIntervalInBackground: false,
   });
 };
 

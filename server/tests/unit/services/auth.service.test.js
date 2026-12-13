@@ -1,7 +1,8 @@
 import { jest } from '@jest/globals';
 
 // Setup environment variable
-process.env.JWT_ACCESS_SECRET = 'test-secret';
+process.env.JWT_SECRET = 'unit-test-jwt-secret';
+process.env.JWT_REFRESH_SECRET = 'unit-test-jwt-refresh-secret';
 process.env.NEXT_PUBLIC_CLIENT_URL = 'http://localhost:3000';
 
 // 1. Definisikan mock secara terpisah
@@ -32,11 +33,11 @@ const mockEmail = {
 // 2. Gunakan unstable_mockModule untuk ES Modules
 jest.unstable_mockModule('bcrypt', () => ({ default: mockBcrypt }));
 jest.unstable_mockModule('jsonwebtoken', () => ({ default: mockJwt }));
-jest.unstable_mockModule('../../app/models/index.js', () => mockDb);
-jest.unstable_mockModule('../../app/utils/email.js', () => mockEmail);
+jest.unstable_mockModule('../../../app/models/index.js', () => mockDb);
+jest.unstable_mockModule('../../../app/utils/email.js', () => mockEmail);
 
 // 3. Dynamic import setelah mock diinisialisasi
-const authService = await import('../../app/services/auth.service.js');
+const authService = await import('../../../app/services/auth.service.js');
 
 describe('Auth Service', () => {
   beforeEach(() => {
@@ -148,11 +149,15 @@ describe('Auth Service', () => {
       expect(result).toHaveProperty('message');
     });
 
-    it('melempar error jika email tidak ditemukan', async () => {
+    it('mengembalikan pesan generik tanpa mengirim email jika email tidak ditemukan', async () => {
       mockUser.findOne.mockResolvedValue(null);
 
-      await expect(authService.forgotPassword('notfound@example.com'))
-        .rejects.toThrow('Email not found.');
+      const result = await authService.forgotPassword('notfound@example.com');
+
+      expect(result).toEqual({
+        message: 'If that email is registered, you will receive reset instructions shortly.',
+      });
+      expect(mockEmail.sendEmail).not.toHaveBeenCalled();
     });
   });
 
