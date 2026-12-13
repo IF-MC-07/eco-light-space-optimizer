@@ -23,10 +23,10 @@ function formatRelativeTime(dateString?: string | null): string {
 }
 
 const StatusBadge = ({ status }: { status: string }) => {
-  const isAktif = ['aktif', 'active', 'ACTIVE', 'AKTIF'].includes(status.toLowerCase());
+  const isAktif = ['aktif', 'active', 'ACTIVE', 'AKTIF'].includes((status || '').toLowerCase());
   return (
     <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold uppercase ${isAktif ? 'bg-green-100 text-green-800' : 'bg-neutral-border text-secondary-dark'}`}>
-      {status}
+      {isAktif ? 'Active' : 'Inactive'}
     </span>
   );
 };
@@ -81,7 +81,7 @@ export function DeviceStatusTable() {
   const showWarning = isStale || isOffline;
 
   const role = userData?.user?.role;
-  const isAdmin = role === 'admin';
+  const isAdmin = (role || '').toLowerCase() === 'admin';
 
   const loadDevices = () => {
     fetchDevices().then(res => {
@@ -203,7 +203,9 @@ export function DeviceStatusTable() {
             Device Status & Override Control
           </CardTitle>
           <p className="text-xs text-secondary-light">
-            Real-time synchronization with ESP32 nodes over MQTT. Click individual components to override.
+            {isAdmin
+              ? 'Real-time synchronization with ESP32 nodes over MQTT. Click individual components to override.'
+              : 'Real-time synchronization with ESP32 nodes over MQTT. View-only mode.'}
           </p>
         </div>
         {latestStatus && latestStatus.time > 0 && (
@@ -281,12 +283,13 @@ export function DeviceStatusTable() {
                               <button
                                 key={lc.control_id}
                                 disabled={!isAdmin}
+                                aria-disabled={!isAdmin}
                                 onClick={() => handleLightToggle(lc.control_id, lc.light_status)}
                                 className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-bold transition-all duration-200 ${
                                   isActive
-                                    ? 'bg-amber-500/10 border-amber-500/30 text-amber-600 shadow-[0_0_8px_rgba(245,158,11,0.15)] hover:bg-amber-500/20'
-                                    : 'bg-[#F8FAFC] border-slate-200 text-slate-500 hover:bg-slate-100 hover:text-slate-700'
-                                } ${!isAdmin ? 'cursor-not-allowed opacity-75' : 'cursor-pointer active:scale-95'}`}
+                                    ? `bg-amber-500/10 border-amber-500/30 text-amber-600 shadow-[0_0_8px_rgba(245,158,11,0.15)] ${isAdmin ? 'hover:bg-amber-500/20' : ''}`
+                                    : `bg-[#F8FAFC] border-slate-200 text-slate-500 ${isAdmin ? 'hover:bg-slate-100 hover:text-slate-700' : ''}`
+                                } ${!isAdmin ? 'cursor-not-allowed opacity-60' : 'cursor-pointer active:scale-95'}`}
                                 title={isAdmin ? `Click to turn ${isActive ? 'OFF' : 'ON'}` : undefined}
                               >
                                 <Lightbulb 
@@ -315,12 +318,13 @@ export function DeviceStatusTable() {
                               <button
                                 key={ac.ac_control_id}
                                 disabled={!isAdmin}
+                                aria-disabled={!isAdmin}
                                 onClick={() => handleAcToggle(ac.ac_control_id, ac.ac_status)}
                                 className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-bold transition-all duration-200 ${
                                   isActive
-                                    ? 'bg-cyan-500/10 border-cyan-500/30 text-cyan-600 shadow-[0_0_8px_rgba(6,182,212,0.15)] hover:bg-cyan-500/20'
-                                    : 'bg-[#F8FAFC] border-slate-200 text-slate-500 hover:bg-slate-100 hover:text-slate-700'
-                                } ${!isAdmin ? 'cursor-not-allowed opacity-75' : 'cursor-pointer active:scale-95'}`}
+                                    ? `bg-cyan-500/10 border-cyan-500/30 text-cyan-600 shadow-[0_0_8px_rgba(6,182,212,0.15)] ${isAdmin ? 'hover:bg-cyan-500/20' : ''}`
+                                    : `bg-[#F8FAFC] border-slate-200 text-slate-500 ${isAdmin ? 'hover:bg-slate-100 hover:text-slate-700' : ''}`
+                                } ${!isAdmin ? 'cursor-not-allowed opacity-60' : 'cursor-pointer active:scale-95'}`}
                                 title={isAdmin ? `Click to turn ${isActive ? 'OFF' : 'ON'}` : undefined}
                               >
                                 <Wind 

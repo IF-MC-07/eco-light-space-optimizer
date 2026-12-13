@@ -10,14 +10,20 @@ export function LightingACStats() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchDevices().then(res => {
-      if (res.success && res.data) {
-        setDevices(res.data);
-      } else {
-        setDevices([]);
-      }
-      setLoading(false);
-    });
+    const loadStats = () => {
+      fetchDevices().then(res => {
+        if (res.success && res.data) {
+          setDevices(res.data);
+        } else {
+          setDevices([]);
+        }
+        setLoading(false);
+      });
+    };
+
+    loadStats();
+    const interval = setInterval(loadStats, 5000);
+    return () => clearInterval(interval);
   }, [fetchDevices]);
 
   const allLightControls = devices ? devices.flatMap((d: any) => d.light_controls || []) : [];
@@ -89,7 +95,7 @@ export function LightingACStats() {
           <div className="absolute -top-4 -right-4 opacity-[0.03] pointer-events-none">
             <stat.icon size={120} />
           </div>
-          <CardContent className="p-6 relative z-10 flex flex-col justify-between h-full">
+          <CardContent className="mt-3 p-6 relative z-10 flex flex-col justify-between h-full">
             <div className={`w-8 h-8 rounded-md flex items-center justify-center mb-4 ${stat.iconColor}`}>
               <stat.icon size={16} />
             </div>

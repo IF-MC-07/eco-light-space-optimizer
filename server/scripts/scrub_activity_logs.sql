@@ -11,6 +11,7 @@
 -- ==============================================================================
 
 BEGIN;
+SET LOCAL search_path TO public;
 
 -- 1. Scrub rute /api/auth/: kosongkan details
 WITH auth_scrubbed AS (

@@ -56,7 +56,7 @@ export function OccupancyCard({ room, onClick }: OccupancyCardProps) {
         <p className="text-xs text-secondary mb-3 truncate">{locationText}</p>
 
         {/* Baris 3: Data okupansi atau pesan khusus */}
-        {room.status === 'Tidak tersedia' ? (
+        {room.status === 'Tidak tersedia' || room.is_stale ? (
           <p className="text-xs text-secondary mb-3">Data unavailable</p>
         ) : room.status === 'Kapasitas belum dikonfigurasi' ? (
           <p className="text-xs text-secondary mb-3">Capacity not configured</p>
@@ -102,7 +102,7 @@ export function OccupancyCard({ room, onClick }: OccupancyCardProps) {
           {room.is_stale && (
             <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800 border border-amber-300">
               <AlertTriangle size={10} />
-              Data basi
+              Stale data
             </span>
           )}
         </div>

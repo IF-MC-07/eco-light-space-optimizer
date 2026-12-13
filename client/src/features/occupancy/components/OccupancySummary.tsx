@@ -16,7 +16,8 @@ export function OccupancySummary({ items: propItems }: OccupancySummaryProps) {
   const padatRooms = items.filter((r) => r.status === 'Padat').length;
   const tersediaRooms = items.filter((r) => isAvailableStatus(r.status)).length;
   const totalPersons = items.reduce(
-    (acc, r) => acc + (r.person_count !== null && r.person_count !== undefined ? r.person_count : 0),
+    (acc, r) =>
+      acc + (!r.is_stale && r.status !== 'Tidak tersedia' && r.person_count !== null && r.person_count !== undefined ? r.person_count : 0),
     0
   );
 

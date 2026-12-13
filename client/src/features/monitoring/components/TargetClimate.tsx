@@ -15,15 +15,16 @@ export function TargetClimate() {
   const [temp, setTemp] = useState(24);
 
   const role = userData?.user?.role;
-  const isAdmin = role === 'admin';
+  const isAdmin = (role || '').toLowerCase() === 'admin';
 
   useEffect(() => {
+    if (!FEATURE_AC_MASTER_ENABLED || !isAdmin) return;
     fetchClimate().then(res => {
       if (res.success && res.data) {
         setTemp(Math.round(res.data.target_temperature || 24));
       }
     });
-  }, [fetchClimate]);
+  }, [fetchClimate, isAdmin]);
 
   const handleApply = async () => {
     if (!isAdmin) return;
