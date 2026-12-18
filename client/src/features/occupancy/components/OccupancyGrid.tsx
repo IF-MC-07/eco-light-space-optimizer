@@ -293,7 +293,7 @@ export function OccupancyGrid({
               }`}
             >
               <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
-              <span>Perlu dicek</span>
+              <span>Need to be Checked</span>
               <span className="text-[11px] opacity-75">({counts.perluDicek})</span>
             </button>
           )}
@@ -307,7 +307,7 @@ export function OccupancyGrid({
               htmlFor="sort-select"
               className="text-xs font-semibold text-secondary-dark whitespace-nowrap"
             >
-              Urutkan:
+              Sort:
             </label>
             <select
               id="sort-select"
