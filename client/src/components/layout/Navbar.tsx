@@ -18,7 +18,9 @@ import {
   Map,
   PlusCircle,
   Zap,
-  UserPlus
+  UserPlus,
+  Menu,
+  X
 } from 'lucide-react';
 import { RoleGuard } from '../auth/RoleGuard';
 import { useProfile } from '../../features/profile/hooks';
@@ -28,6 +30,7 @@ interface NavbarProps {
   title?: string;
   searchPlaceholder?: string;
   variant?: "admin" | "public";
+  onMenuClick?: () => void;
 }
 
 interface SearchItem {
@@ -59,7 +62,8 @@ function formatRelativeTime(dateString: string) {
 export function Navbar({ 
   title = "Eco-Light & Space Optimizer", 
   searchPlaceholder = "Search features...",
-  variant = "admin"
+  variant = "admin",
+  onMenuClick
 }: NavbarProps) {
   const router = useRouter();
   const { data: profileResponse } = useProfile();
@@ -71,6 +75,7 @@ export function Navbar({
   
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const notificationsRef = useRef<HTMLDivElement>(null);
+  const [isPublicMenuOpen, setIsPublicMenuOpen] = useState(false);
   const { data: activityLogs } = useActivityLogList();
 
   const searchItems: SearchItem[] = [
@@ -118,9 +123,19 @@ export function Navbar({
   };
 
   return (
-    <header className="h-20 bg-white border-b border-neutral-border flex items-center justify-between px-8 z-50 w-full relative">
-      <div className="flex items-center min-w-[300px]">
-        <h2 className="text-primary font-heading font-bold text-xl tracking-tight">{title}</h2>
+    <header className="h-20 bg-white border-b border-neutral-border flex items-center justify-between px-4 sm:px-6 lg:px-8 gap-2 sm:gap-4 z-30 lg:z-50 w-full relative">
+      <div className="flex items-center gap-2 min-w-0 flex-1 lg:flex-none lg:min-w-[300px]">
+        {variant === "admin" && onMenuClick && (
+          <button
+            type="button"
+            onClick={onMenuClick}
+            aria-label="Open menu"
+            className="lg:hidden shrink-0 h-11 w-11 -ml-2 flex items-center justify-center rounded-xl text-secondary-dark hover:bg-neutral transition-colors"
+          >
+            <Menu size={22} />
+          </button>
+        )}
+        <h2 className="text-primary font-heading font-bold text-base sm:text-lg lg:text-xl tracking-tight truncate">{title}</h2>
       </div>
 
       {variant === "public" ? (
@@ -131,19 +146,35 @@ export function Navbar({
             <a href="#carakerja" className="text-sm font-medium text-secondary hover:text-primary transition-colors">How It Works</a>
             <a href="#tim" className="text-sm font-medium text-secondary hover:text-primary transition-colors">Team</a>
           </nav>
-          <div className="flex items-center gap-4">
-            <Link href="/login" className="text-sm font-medium text-primary hover:text-primary-dark transition-colors">
+          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+            <Link href="/login" className="text-sm font-medium text-primary hover:text-primary-dark transition-colors min-h-[44px] px-2 flex items-center md:min-h-0 md:px-0">
               Login
             </Link>
-            <Link href="/register" className="px-4 py-2 bg-primary text-white text-sm font-medium rounded-md hover:bg-primary-dark transition-colors">
+            <Link href="/register" className="px-3 sm:px-4 py-2 bg-primary text-white text-sm font-medium rounded-md hover:bg-primary-dark transition-colors min-h-[44px] flex items-center md:min-h-0">
               Register
             </Link>
+            <button
+              type="button"
+              onClick={() => setIsPublicMenuOpen((prev) => !prev)}
+              aria-label={isPublicMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+              className="md:hidden h-11 w-11 flex items-center justify-center rounded-xl text-secondary-dark hover:bg-neutral transition-colors"
+            >
+              {isPublicMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
           </div>
+          {isPublicMenuOpen && (
+            <nav className="md:hidden fixed left-0 right-0 top-20 bg-white border-b border-neutral-border shadow-lg px-4 py-3 flex flex-col gap-1 z-50">
+              <a href="#" onClick={() => setIsPublicMenuOpen(false)} className="min-h-[44px] px-3 flex items-center text-sm font-semibold text-primary rounded-lg bg-[#F0FDF4]">Home</a>
+              <a href="#fitur" onClick={() => setIsPublicMenuOpen(false)} className="min-h-[44px] px-3 flex items-center text-sm font-medium text-secondary hover:text-primary hover:bg-neutral rounded-lg transition-colors">Features</a>
+              <a href="#carakerja" onClick={() => setIsPublicMenuOpen(false)} className="min-h-[44px] px-3 flex items-center text-sm font-medium text-secondary hover:text-primary hover:bg-neutral rounded-lg transition-colors">How It Works</a>
+              <a href="#tim" onClick={() => setIsPublicMenuOpen(false)} className="min-h-[44px] px-3 flex items-center text-sm font-medium text-secondary hover:text-primary hover:bg-neutral rounded-lg transition-colors">Team</a>
+            </nav>
+          )}
         </>
       ) : (
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-1.5 sm:gap-3 lg:gap-6 shrink-0">
           {/* Search */}
-          <div className="relative hidden md:block w-80" ref={searchRef}>
+          <div className="relative hidden md:block md:w-52 lg:w-80" ref={searchRef}>
             <div className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary-light pointer-events-none z-10">
               <Search size={18} />
             </div>
@@ -198,11 +229,12 @@ export function Navbar({
           </div>
 
           {/* Action Icons */}
-          <div className="flex items-center gap-4 text-secondary-light">
+          <div className="flex items-center gap-1 sm:gap-2 lg:gap-4 text-secondary-light">
             <div className="relative" ref={notificationsRef}>
               <button 
                 onClick={() => setIsNotificationsOpen(!isNotificationsOpen)}
-                className="hover:text-secondary-dark transition-colors relative h-10 w-10 flex items-center justify-center rounded-xl hover:bg-neutral"
+                aria-label="Notifications"
+                className="hover:text-secondary-dark transition-colors relative h-11 w-11 lg:h-10 lg:w-10 flex items-center justify-center rounded-xl hover:bg-neutral"
               >
                 <Bell size={20} />
                 {activityLogs && activityLogs.length > 0 && (
@@ -212,7 +244,7 @@ export function Navbar({
 
               {/* Notifications Dropdown */}
               {isNotificationsOpen && (
-                <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-2xl border border-neutral-border overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200 z-[100]">
+                <div className="fixed left-4 right-4 top-[76px] sm:left-auto sm:top-auto sm:absolute sm:right-0 sm:mt-2 sm:w-80 bg-white rounded-2xl shadow-2xl border border-neutral-border overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200 z-[100]">
                   <div className="p-4 border-b border-neutral-border bg-neutral/30 flex justify-between items-center">
                     <span className="text-xs font-bold text-secondary-dark uppercase tracking-wider">
                       Notifications
@@ -272,14 +304,14 @@ export function Navbar({
               )}
             </div>
             <RoleGuard allowedRoles={['admin']}>
-              <Link href="/zone-configuration" className="hover:text-secondary-dark transition-colors h-10 w-10 flex items-center justify-center rounded-xl hover:bg-neutral">
+              <Link href="/zone-configuration" aria-label="Zone Configuration" className="hover:text-secondary-dark transition-colors h-11 w-11 lg:h-10 lg:w-10 flex items-center justify-center rounded-xl hover:bg-neutral">
                 <Settings size={20} />
               </Link>
             </RoleGuard>
           </div>
 
           {/* Profile */}
-          <Link href="/profile" className="block h-10 w-10 rounded-xl overflow-hidden border-2 border-transparent hover:border-primary/20 transition-all bg-neutral flex items-center justify-center shadow-sm">
+          <Link href="/profile" aria-label="Profile" className="block h-11 w-11 lg:h-10 lg:w-10 rounded-xl overflow-hidden border-2 border-transparent hover:border-primary/20 transition-all bg-neutral flex items-center justify-center shadow-sm shrink-0">
             {user?.avatar ? (
               <img 
                 src={user.avatar} 
