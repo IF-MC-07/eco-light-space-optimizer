@@ -56,8 +56,7 @@ export const toggle = async (req, res, next) => {
     const item = await acControlService.getById(id);
     if (!item) return responseFormatter.error(res, 'AC Control not found' , 404);
     
-    const newStatus = item.ac_status === 'on' ? 'off' : 'on';
-    
+    const newStatus = String(item.ac_status || '').toLowerCase() === 'on' ? 'off' : 'on';    
     const payload = { ac_status: newStatus };
     if (temperature_setting) payload.temperature_setting = temperature_setting;
 

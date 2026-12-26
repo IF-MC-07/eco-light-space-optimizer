@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Breadcrumbs } from "../../../components/ui/Breadcrumbs";
 import { RoomStatCard } from "../../../features/rooms/components/RoomStatCard";
 import { ProvisionedDevicesTable } from "../../../features/rooms/components/ProvisionedDevicesTable";
@@ -34,6 +34,25 @@ interface RoomManagementProps {
   roomId: string;
 }
 
+function isAcDevice(device: any) {
+  const t = String(device?.device_type || "").toUpperCase();
+  return t === "AC" || t === "AIR_CONDITIONER" || t === "CLIMATE" || t.includes("AC");
+}
+
+function isLightDevice(device: any) {
+  const t = String(device?.device_type || "").toUpperCase();
+  return t === "LIGHT" || t === "RELAY" || t === "LAMP" || t.includes("LIGHT");
+}
+
+function isCameraDevice(device: any) {
+  return String(device?.device_type || "").toUpperCase() === "CAMERA";
+}
+
+function isDeviceActive(device: any) {
+  const s = String(device?.status || "").toUpperCase();
+  return s === "ACTIVE" || s === "AKTIF" || s === "ONLINE" || s === "ON";
+}
+
 export default function RoomManagement({ roomId }: RoomManagementProps) {
   const router = useRouter();
   const { data: roomResponse, isLoading: isRoomLoading } = useRoom(roomId);
@@ -65,9 +84,41 @@ export default function RoomManagement({ roomId }: RoomManagementProps) {
     }),
   );
   const devices = [...iotDevices, ...cameras];
-  const cameraDevice = devices.find(
-    (d: any) => d.device_type?.toUpperCase() === "CAMERA",
+
+  const cameraDevice = devices.find(isCameraDevice);
+  const acDevices = useMemo(() => devices.filter(isAcDevice), [devices]);
+  const lightDevices = useMemo(
+    () => devices.filter((d) => isLightDevice(d) && !isCameraDevice(d) && !isAcDevice(d)),
+    [devices],
   );
+
+  const acDevice = acDevices[0];
+  const hasAc = acDevices.length > 0;
+
+  const lightingStat = useMemo(() => {
+    if (lightDevices.length === 0) return "No lights";
+    const onCount = lightDevices.filter(isDeviceActive).length;
+    return `${onCount}/${lightDevices.length} mapped`;
+  }, [lightDevices]);
+
+  const climateStat = useMemo(() => {
+    if (!hasAc) return "No AC mapped";
+    const active = acDevices.filter(isDeviceActive).length;
+    const temp =
+      acDevice?.temperature_setting ??
+      acDevice?.temperature ??
+      acDevice?.temp ??
+      null;
+    if (temp != null) return `${active}/${acDevices.length} · ${temp}°C`;
+    return `${active}/${acDevices.length} ready`;
+  }, [hasAc, acDevices, acDevice]);
+
+  const healthStat = useMemo(() => {
+    const real = devices.filter((d) => !isCameraDevice(d) || isDeviceActive(d));
+    if (devices.length === 0) return "No devices";
+    const ok = devices.filter(isDeviceActive).length;
+    return `${ok}/${devices.length} healthy`;
+  }, [devices]);
 
   if (isRoomLoading || isDevicesLoading || isCamerasLoading)
     return <div className="p-20 text-center">Loading room management...</div>;
@@ -117,6 +168,9 @@ export default function RoomManagement({ roomId }: RoomManagementProps) {
           <h1 className="font-heading text-3xl font-bold text-secondary-dark tracking-tight">
             {room.room_name} Management
           </h1>
+          <p className="text-sm text-secondary-light font-medium">
+            Room ID: <span className="font-mono text-secondary-dark">{room.room_id || roomId}</span>
+          </p>
         </div>
         <div className="flex gap-3">
           <button
@@ -155,7 +209,7 @@ export default function RoomManagement({ roomId }: RoomManagementProps) {
         />
         <RoomStatCard
           title="Lighting"
-          value="Auto"
+          value={lightingStat}
           icon={<Sun className="w-4 h-4" />}
           iconBgClass="bg-[#DBEAFE]"
           iconColorClass="text-[#2563EB]"
@@ -163,7 +217,7 @@ export default function RoomManagement({ roomId }: RoomManagementProps) {
         />
         <RoomStatCard
           title="Climate Control"
-          value="No data"
+          value={climateStat}
           icon={<Thermometer className="w-4 h-4" />}
           iconBgClass="bg-[#EDE9FE]"
           iconColorClass="text-[#7C3AED]"
@@ -171,13 +225,41 @@ export default function RoomManagement({ roomId }: RoomManagementProps) {
         />
         <RoomStatCard
           title="Device Health"
-          value="No data"
+          value={healthStat}
           icon={<ShieldCheck className="w-4 h-4" />}
           iconBgClass="bg-[#F1F5F9]"
           iconColorClass="text-[#0F172A]"
           watermarkIcon={<CheckCircle className="w-24 h-24 stroke-1" />}
         />
       </div>
+
+      {/* AC missing banner — ini penyebab "No AC Mapped" di Lighting & AC */}
+      {!hasAc && (
+        <div className="w-full bg-[#F5F3FF] rounded-2xl p-6 border border-[#DDD6FE] flex flex-col md:flex-row items-center justify-between gap-6 shadow-sm">
+          <div className="flex items-center gap-6">
+            <div className="w-16 h-16 bg-[#EDE9FE] rounded-xl flex items-center justify-center text-[#7C3AED] shadow-sm">
+              <Snowflake className="w-8 h-8" />
+            </div>
+            <div>
+              <h3 className="text-xl font-bold text-secondary-dark leading-tight">
+                No AC Mapped
+              </h3>
+              <p className="text-secondary-light text-sm">
+                Tambah device tipe <strong>AC</strong> ke room ini supaya halaman
+                Lighting &amp; AC bisa kontrol AC (MQTT{" "}
+                <span className="font-mono text-xs">devices/{room.room_id || roomId}/ac</span>).
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={() => setIsAddDeviceOpen(true)}
+            className="w-full md:w-auto px-6 py-3 bg-[#7C3AED] text-white rounded-xl font-bold hover:bg-[#6D28D9] transition-all flex items-center justify-center gap-2 shadow-sm"
+          >
+            <Snowflake className="w-4 h-4" />
+            Add AC Device
+          </button>
+        </div>
+      )}
 
       {/* Vision System Section */}
       {!cameraDevice ? (
@@ -198,9 +280,7 @@ export default function RoomManagement({ roomId }: RoomManagementProps) {
         </div>
       ) : (
         (() => {
-          const isCamActive =
-            cameraDevice.status?.toUpperCase() === "ACTIVE" ||
-            cameraDevice.status?.toLowerCase() === "aktif";
+          const isCamActive = isDeviceActive(cameraDevice);
 
           return (
             <div className="w-full bg-gradient-to-r from-[#F8FAFC] to-[#F1F5F9] rounded-2xl p-6 border border-neutral-border flex flex-col md:flex-row items-center justify-between gap-6 shadow-sm">
@@ -215,7 +295,9 @@ export default function RoomManagement({ roomId }: RoomManagementProps) {
                 <div>
                   <div className="flex items-center gap-2">
                     <h3 className="text-xl font-bold text-secondary-dark leading-tight">
-                      {isCamActive ? "Vision System Active" : "Vision System Offline"}
+                      {isCamActive
+                        ? "Vision System Active"
+                        : "Vision System Offline"}
                     </h3>
                     <span
                       className={`px-2 py-0.5 text-[10px] font-bold rounded-md border uppercase tracking-wider ${
@@ -236,7 +318,9 @@ export default function RoomManagement({ roomId }: RoomManagementProps) {
               </div>
               <button
                 onClick={() =>
-                  router.push(`/zone-configuration/${cameraDevice.device_id}`)
+                  router.push(
+                    `/zone-configuration/${cameraDevice.device_id}`,
+                  )
                 }
                 className="w-full md:w-auto px-6 py-3 bg-white border-2 border-primary-dark text-primary-dark rounded-xl font-bold hover:bg-primary-dark hover:text-white transition-all flex items-center justify-center gap-2 shadow-sm"
               >
