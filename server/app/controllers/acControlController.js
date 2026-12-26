@@ -52,7 +52,7 @@ export const remove = async (req, res, next) => {
 export const toggle = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const { temperature_setting } = req.body;
+    const { temperature_setting } = req.body || {};
     const item = await acControlService.getById(id);
     if (!item) return responseFormatter.error(res, 'AC Control not found' , 404);
     

@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '../../../components/ui
 import { Power, AlertTriangle, ChevronRight, CheckCircle2, XCircle, X } from 'lucide-react';
 import { useMonitoring } from '../../../hooks/useMonitoring';
 import { useRooms } from '../../rooms/hooks';
+import { useDevices as useIotDevices } from '../../iot-device/hooks';
 
 interface ExecutionResultItem {
   roomId: string | number;
@@ -17,6 +18,15 @@ interface ExecutionResultItem {
 export function MasterControls() {
   const { fetchDevices, updateDevice } = useMonitoring();
   const { data: roomsRes } = useRooms();
+  const { data: iotRes } = useIotDevices();
+  const iotList = (iotRes as any)?.data || iotRes || [];
+
+  const getRoomId = (d: any) => {
+    const iot = Array.isArray(iotList)
+      ? iotList.find((i: any) => String(i.device_id) === String(d.device_id))
+      : null;
+    return String(d.room_id || d.Room?.room_id || iot?.room_id || '');
+  };
 
   const [devices, setDevices] = useState<any[]>([]);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -37,74 +47,49 @@ export function MasterControls() {
   const nonSimRoomIds = new Set(nonSimRooms.map((r: any) => String(r.room_id)));
 
   // Perangkat milik ruangan non-simulasi
-  const affectedDevices = devices.filter((d: any) => {
-    const rId = String(d.room_id || d.Room?.room_id || '');
-    return nonSimRoomIds.has(rId);
-  });
+  const affectedDevices = devices.filter((d: any) => nonSimRoomIds.has(getRoomId(d)));
 
   const handleKillAllExecute = async () => {
     setIsExecuting(true);
+    const fresh = await fetchDevices();
+    if (!fresh.success || !fresh.data) {
+      setIsExecuting(false);
+      setShowConfirmModal(false);
+      alert('Failed to load devices. No command was sent.');
+      return;
+    }
+    setDevices(fresh.data);
+
     const results: ExecutionResultItem[] = [];
 
-    // Kelompokkan perangkat per ruangan
-    const devicesByRoom = new Map<string, any[]>();
-    for (const dev of affectedDevices) {
-      const rId = String(dev.room_id || dev.Room?.room_id || '');
-      if (!devicesByRoom.has(rId)) devicesByRoom.set(rId, []);
-      devicesByRoom.get(rId)!.push(dev);
-    }
-
     for (const room of nonSimRooms) {
-      const rId = String(room.room_id);
-      const roomDevs = devicesByRoom.get(rId) || [];
+      const roomDevs = fresh.data.filter(
+        (d: any) => getRoomId(d) === String(room.room_id)
+      );
 
       if (roomDevs.length === 0) {
         results.push({
           roomId: room.room_id,
           roomName: room.room_name,
-          success: true,
-          hasAc: false,
-          statusText: 'Command sent',
-          message: 'No active devices',
+          success: false,
+          statusText: 'Skipped',
+          message: 'No registered devices, nothing sent',
         });
         continue;
       }
 
-      let roomSuccess = true;
       let failureReason = '';
-      let hasAcDevice = false;
-
       for (const dev of roomDevs) {
-        const isAc = (dev.ac_controls && dev.ac_controls.length > 0) || (dev.type || '').toUpperCase() === 'AC';
-        if (isAc) hasAcDevice = true;
-
-        try {
-          const res = await updateDevice(dev.device_id, { device_status: 'nonaktif' });
-          if (!res?.success) {
-            roomSuccess = false;
-            failureReason = res?.message || 'Failed to respond';
-          }
-        } catch (err: any) {
-          roomSuccess = false;
-          failureReason = err?.message || 'Connection lost';
-        }
+        const res = await updateDevice(dev.device_id, { device_status: 'nonaktif' });
+        if (!res.success) failureReason = res.message || 'Failed to respond';
       }
-
-      const statusText = !roomSuccess
-        ? 'Failed'
-        : hasAcDevice
-        ? 'Command sent, unconfirmed by device'
-        : 'Command sent';
 
       results.push({
         roomId: room.room_id,
         roomName: room.room_name,
-        success: roomSuccess,
-        hasAc: hasAcDevice,
-        statusText,
-        message: roomSuccess
-          ? (hasAcDevice ? 'Power kill command sent (AC unconfirmed)' : 'Relay kill command sent to broker')
-          : failureReason,
+        success: !failureReason,
+        statusText: failureReason ? 'Failed' : 'Command sent',
+        message: failureReason || 'Not confirmed by device',
       });
     }
 
@@ -112,10 +97,8 @@ export function MasterControls() {
     setShowConfirmModal(false);
     setExecutionResults(results);
 
-    // Refresh devices setelah eksekusi
-    fetchDevices().then((res) => {
-      if (res.success && res.data) setDevices(res.data);
-    });
+    const after = await fetchDevices();
+    if (after.success && after.data) setDevices(after.data);
   };
 
   return (

@@ -31,12 +31,19 @@ const StatusBadge = ({ status }: { status: string }) => {
   );
 };
 
+const isOn = (s?: string) => ['on', 'active'].includes((s || '').toLowerCase());
+
+const hasAnyOn = (d: any) =>
+  (d.light_controls || []).some((lc: any) => isOn(lc.light_status)) ||
+  (d.ac_controls || []).some((ac: any) => isOn(ac.ac_status));
+
 export function DeviceStatusTable() {
   const { fetchDevices, updateDevice } = useMonitoring();
   const { data: userData } = useMe();
   const { data: iotDevicesRes } = useIotDevices();
   const { data: powerSensorsRes } = usePowerSensors();
   const [devices, setDevices] = useState<any[]>([]);
+  const [busyId, setBusyId] = useState<string | null>(null);
 
   const rawIotDevices = (iotDevicesRes as any)?.data || iotDevicesRes || [];
   const rawSensors = (powerSensorsRes as any)?.data || powerSensorsRes || [];
@@ -99,37 +106,26 @@ export function DeviceStatusTable() {
     return () => clearInterval(interval);
   }, [fetchDevices]);
 
-  const handleToggle = async (id: string, currentStatus: string) => {
-    if (!isAdmin) return;
-    const isCurrentlyActive = ['aktif', 'active', 'ACTIVE', 'AKTIF'].includes(currentStatus);
-    const newStatus = isCurrentlyActive ? 'nonaktif' : 'aktif';
-    const targetStatus = isCurrentlyActive ? 'off' : 'on';
-    
-    // Optimistic UI update: Toggle overall status AND all sub-controls (lights & AC) matching this position
-    setDevices(prev => prev.map(d => {
-      if (d.device_id === id) {
-        const updatedLC = d.light_controls ? d.light_controls.map((lc: any) => ({
-          ...lc,
-          light_status: targetStatus
-        })) : [];
-        const updatedAC = d.ac_controls ? d.ac_controls.map((ac: any) => ({
-          ...ac,
-          ac_status: targetStatus
-        })) : [];
-        return {
-          ...d,
-          device_status: newStatus,
-          light_controls: updatedLC,
-          ac_controls: updatedAC,
-          lighting: isCurrentlyActive ? 'Inactive' : 'Active',
-          ac_status: isCurrentlyActive ? 'Inactive' : 'Active'
-        };
-      }
-      return d;
-    }));
-    
-    await updateDevice(id, { device_status: newStatus });
-    loadDevices();
+  const handleToggle = async (id: string) => {
+    if (!isAdmin || busyId) return;
+    setBusyId(id);
+    try {
+      // Ambil status terbaru, karena endpoint toggle hanya membalik status
+      const res = await fetchDevices();
+      const device = res.success ? res.data?.find((d: any) => d.device_id === id) : null;
+      if (!device) throw new Error('Gagal membaca status terbaru');
+
+      const turnOn = !hasAnyOn(device);
+
+      const result = await updateDevice(id, { device_status: turnOn ? 'aktif' : 'nonaktif' });
+      if (!result.success) throw new Error(result.message);
+    } catch (err) {
+      console.error('Master switch gagal', err);
+      alert('Master switch gagal. Sebagian perangkat mungkin belum berubah.');
+    } finally {
+      loadDevices();
+      setBusyId(null);
+    }
   };
 
   const handleLightToggle = async (controlId: string, currentStatus: string) => {
@@ -249,7 +245,7 @@ export function DeviceStatusTable() {
               {devices.map((device) => {
                 const isLightActive = device.lighting === 'Active';
                 const isAcActive = device.ac_status === 'Active';
-                const isDeviceActive = ['aktif', 'active', 'ACTIVE', 'AKTIF'].includes(device.device_status);
+                const isDeviceActive = hasAnyOn(device);
 
                 const rowStatus = controllerStatuses.find(
                   (c) => String(c.deviceId) === String(device.device_id) || (device.room_id && String(c.roomId) === String(device.room_id))
@@ -355,11 +351,12 @@ export function DeviceStatusTable() {
                         {isAdmin ? (
                           <>
                             {/* Toggle Switch */}
-                            <button 
-                              onClick={() => handleToggle(device.device_id, device.device_status)}
-                              className={`w-11 h-6 rounded-full relative transition-colors duration-200 focus:outline-none ${isDeviceActive ? 'bg-[#10B981]' : 'bg-slate-300'}`}
+                            <button
+                              onClick={() => handleToggle(device.device_id)}
+                              disabled={busyId !== null}
+                              className={`w-11 h-6 rounded-full relative transition-colors duration-200 focus:outline-none disabled:opacity-50 ${isDeviceActive ? 'bg-[#10B981]' : 'bg-slate-300'}`}
                             >
-                              <span 
+                              <span
                                 className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-all duration-200 shadow-md ${isDeviceActive ? 'left-[23px]' : 'left-1'}`}
                               />
                             </button>
@@ -368,7 +365,7 @@ export function DeviceStatusTable() {
                             </button>
                           </>
                         ) : (
-                          <StatusBadge status={device.device_status} />
+                          <StatusBadge status={isDeviceActive ? 'aktif' : 'nonaktif'} />
                         )}
                       </div>
                     </td>
