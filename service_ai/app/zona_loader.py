@@ -4,6 +4,7 @@ import psycopg2.pool
 import os
 import time
 import logging
+import traceback
 import threading
 from dotenv import load_dotenv
 
@@ -18,17 +19,24 @@ def get_pool():
     if _pool is None:
         url = os.environ.get("SUPABASE_DATABASE_URL")
         _pool = psycopg2.pool.ThreadedConnectionPool(
-            minconn=1,
+            minconn=6,
             maxconn=10,
             dsn=url,
-            sslmode='require'
+            sslmode='require',
+            keepalives=1,
+            keepalives_idle=30,
+            keepalives_interval=10,
         )
     return _pool
 
 def get_db_connection():
     pool = get_pool()
     for _ in range(3):
+        t0 = time.perf_counter()
         conn = pool.getconn()
+        d = time.perf_counter() - t0
+        if d > 1.0:
+            logger.warning(f"⏱ pool.getconn lambat {d:.1f}s di thread {threading.current_thread().name}")
         try:
             with conn.cursor() as cur:
                 cur.execute("SELECT 1")
@@ -46,7 +54,7 @@ def release_connection(conn, close=False):
         try:
             get_pool().putconn(conn, close=close)
         except Exception as e:
-            logger.warning(f"⚠️ Failed to return connection to pool: {e}")
+            logger.warning(f"⚠️ Failed to return connection to pool: {e}\n" + "".join(traceback.format_stack(limit=6)))
 
 class ZoneManager:
     _instance = None
