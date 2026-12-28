@@ -124,7 +124,7 @@ export function Navbar({
 
   return (
     <header className="h-20 bg-white border-b border-neutral-border flex items-center justify-between px-4 sm:px-6 lg:px-8 gap-2 sm:gap-4 z-30 lg:z-50 w-full relative">
-      <div className="flex items-center gap-2 min-w-0 flex-1 lg:flex-none lg:min-w-[300px]">
+      <div className="flex items-center gap-2 min-w-0 flex-1 xl:flex-none xl:min-w-[300px]">
         {variant === "admin" && onMenuClick && (
           <button
             type="button"
@@ -172,9 +172,9 @@ export function Navbar({
           )}
         </>
       ) : (
-        <div className="flex items-center gap-1.5 sm:gap-3 lg:gap-6 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-3 xl:gap-6 min-w-0 justify-end xl:shrink-0">
           {/* Search */}
-          <div className="relative hidden md:block md:w-52 lg:w-80" ref={searchRef}>
+          <div className="relative hidden md:block md:w-44 lg:w-56 xl:w-80 min-w-0 shrink xl:shrink-0" ref={searchRef}>
             <div className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary-light pointer-events-none z-10">
               <Search size={18} />
             </div>
@@ -229,7 +229,7 @@ export function Navbar({
           </div>
 
           {/* Action Icons */}
-          <div className="flex items-center gap-1 sm:gap-2 lg:gap-4 text-secondary-light">
+          <div className="flex items-center gap-1 sm:gap-2 lg:gap-4 text-secondary-light shrink-0">
             <div className="relative" ref={notificationsRef}>
               <button 
                 onClick={() => setIsNotificationsOpen(!isNotificationsOpen)}

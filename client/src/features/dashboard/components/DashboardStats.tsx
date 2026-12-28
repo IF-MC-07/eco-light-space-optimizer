@@ -12,7 +12,7 @@ export function DashboardStats() {
 
   if (isOccLoading || isHealthLoading) {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 min-h-[180px]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 min-h-[180px]">
         {[1, 2, 3, 4].map((i) => (
           <Card key={i} className="border-transparent shadow-sm">
             <CardContent className="p-6 mt-5">
@@ -38,7 +38,7 @@ export function DashboardStats() {
   const totalFreshPersons = freshRooms.reduce((acc: number, r: any) => acc + (Number(r.person_count) || 0), 0);
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 min-h-[180px]">
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 min-h-[180px]">
       {/* Total Rooms */}
       <Card>
         <CardContent className="p-6 mt-5">

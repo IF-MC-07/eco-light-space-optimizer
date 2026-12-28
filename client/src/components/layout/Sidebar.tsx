@@ -114,17 +114,6 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
         </button>
       </div>
     </aside>
-    {process.env.NODE_ENV === 'development' && (
-      <div style={{
-        position: 'fixed', bottom: 16, right: 16,
-        background: '#1a1a1a', color: '#00ff00',
-        padding: '8px 12px', borderRadius: 8,
-        fontFamily: 'monospace', fontSize: 12, zIndex: 9999
-      }}>
-        role: {role ?? 'undefined'} |
-        id: {userData?.user?.user_id ?? 'undefined'}
-      </div>
-    )}
     </>
   );
 }
