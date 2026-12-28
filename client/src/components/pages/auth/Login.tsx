@@ -4,9 +4,9 @@ import { LoginForm } from "../../../features/auth/components/LoginForm";
 export default function Login() {
   return (
     <div className="min-h-screen bg-[#F5F7F5] flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-5xl bg-white rounded-2xl shadow-xl overflow-hidden flex flex-col md:flex-row min-h-[600px]">
+      <div className="w-full max-w-5xl bg-white rounded-2xl shadow-xl overflow-hidden flex flex-col md:flex-row md:min-h-[600px]">
         {/* Left Panel */}
-        <div className="md:w-1/2 bg-[#F8FAFC] p-12 flex flex-col justify-center relative overflow-hidden">
+        <div className="md:w-1/2 bg-[#F8FAFC] p-6 sm:p-8 md:p-10 xl:p-12 flex flex-col justify-center relative overflow-hidden">
           {/* Faded leaf in background */}
           <div className="absolute -right-20 -bottom-20 opacity-[0.03] pointer-events-none">
             <svg viewBox="0 0 24 24" fill="currentColor" className="w-96 h-96 text-primary">
@@ -20,12 +20,12 @@ export default function Login() {
             <img
               src="/images/Logo Eco-Light.png"
               alt="Logo"
-              className="w-48 h-auto"
+              className="w-40 sm:w-48 h-auto"
             />
           </div>
 
           <div className="relative z-10 space-y-6">
-            <h1 className="font-heading text-5xl font-bold leading-tight text-secondary-dark">
+            <h1 className="font-heading text-3xl sm:text-4xl xl:text-5xl font-bold leading-tight text-secondary-dark">
               Cultivating <br />
               <span className="text-primary">Sustainable</span><br />
               Intelligence.
@@ -46,7 +46,7 @@ export default function Login() {
         </div>
 
         {/* Right Panel */}
-        <div className="md:w-1/2 p-12 bg-white flex flex-col justify-center">
+        <div className="md:w-1/2 p-6 sm:p-8 md:p-10 xl:p-12 bg-white flex flex-col justify-center">
           <LoginForm />
         </div>
       </div>

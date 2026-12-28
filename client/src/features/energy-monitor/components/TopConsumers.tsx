@@ -36,12 +36,12 @@ export function TopConsumers() {
 
   return (
     <Card className="border-transparent shadow-sm mb-6">
-      <CardHeader className="pb-4 pt-6 px-6">
+      <CardHeader className="pb-4 pt-6 px-4 sm:px-6">
         <CardTitle className="text-[11px] font-bold text-black uppercase tracking-widest">
           Rooms with highest power usage
         </CardTitle>
       </CardHeader>
-      <CardContent className="px-6 pb-6 space-y-5">
+      <CardContent className="px-4 sm:px-6 pb-6 space-y-5">
         {isLoading ? (
           <div className="space-y-4">
             <Skeleton className="h-4 w-full" />
@@ -55,9 +55,9 @@ export function TopConsumers() {
         ) : (
           consumers.map((item, idx) => (
             <div key={idx} className="space-y-2">
-              <div className="flex justify-between items-end">
-                <span className="text-xs font-bold text-black">{item.name}</span>
-                <span className="text-xs font-bold text-secondary-dark">{item.watts} W ({item.value}%)</span>
+              <div className="flex justify-between items-end gap-2">
+                <span className="text-xs font-bold text-black min-w-0 truncate">{item.name}</span>
+                <span className="text-xs font-bold text-secondary-dark shrink-0">{item.watts} W ({item.value}%)</span>
               </div>
               <Progress 
                 value={item.value} 

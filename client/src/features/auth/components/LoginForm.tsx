@@ -72,21 +72,21 @@ export function LoginForm() {
                 <button 
                   type="button" 
                   onClick={() => setShowPassword(!showPassword)}
-                  className="hover:text-secondary-dark transition-colors focus:outline-none"
+                  className="relative hover:text-secondary-dark transition-colors focus:outline-none before:content-[''] before:absolute before:-inset-3 xl:before:hidden"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               }
             />
 
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center space-x-2">
               <Checkbox id="remember" />
               <label htmlFor="remember" className="text-xs font-semibold text-secondary-dark cursor-pointer">
                 Remember me
               </label>
             </div>
-            <a href="forgot-password" className="text-xs font-bold text-primary hover:text-primary-dark transition-colors">
+            <a href="forgot-password" className="text-xs font-bold text-primary hover:text-primary-dark transition-colors py-2 xl:py-0">
               Forgot password?
             </a>
           </div>

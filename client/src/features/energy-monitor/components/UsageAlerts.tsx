@@ -74,17 +74,17 @@ export function UsageAlerts() {
 
   return (
     <Card className="border-transparent shadow-sm">
-      <CardHeader className="pb-4 pt-6 px-6 flex flex-row items-center justify-between">
+      <CardHeader className="pb-4 pt-6 px-4 sm:px-6 flex flex-row flex-wrap items-center justify-between gap-2">
         <CardTitle className="text-[11px] font-bold text-black uppercase tracking-widest">
           Usage Alerts
         </CardTitle>
         {alerts.length > 0 && (
-          <span className="px-2 py-0.5 bg-[#FCE7F3] text-tertiary text-[10px] font-bold rounded-md tracking-wider">
+          <span className="px-2 py-0.5 bg-[#FCE7F3] text-tertiary text-[10px] font-bold rounded-md tracking-wider shrink-0">
             {alerts.length} ALERT
           </span>
         )}
       </CardHeader>
-      <CardContent className="px-6 pb-6">
+      <CardContent className="px-4 sm:px-6 pb-6">
         {isLoading ? (
           <div className="space-y-4 py-2">
             <Skeleton className="h-10 w-full" />
@@ -107,7 +107,7 @@ export function UsageAlerts() {
                     alert.isHigh ? 'bg-red-500' : 'bg-amber-500'
                   }`}
                 />
-                <div className="flex-1">
+                <div className="flex-1 min-w-0 break-words">
                   <h4 className="text-xs font-bold text-black mb-0.5">{alert.title}</h4>
                   <p className="text-[11px] text-secondary-dark font-medium mb-1">{alert.desc}</p>
                   <span className="text-[9px] text-secondary font-bold uppercase tracking-widest">
