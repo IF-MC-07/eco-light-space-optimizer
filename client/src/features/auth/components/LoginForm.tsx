@@ -40,12 +40,12 @@ export function LoginForm() {
 
   return (
     <div className="w-full max-w-sm mx-auto flex flex-col justify-center h-full">
-      <h2 className="font-heading text-3xl font-bold text-secondary-dark mb-2">Welcome Back</h2>
-      <p className="text-secondary-light text-sm mb-8 leading-relaxed">
+      <h2 className="font-heading text-2xl md:text-3xl font-bold text-secondary-dark mb-1 md:mb-2">Welcome Back</h2>
+      <p className="text-secondary-light text-sm mb-4 md:mb-8 leading-relaxed">
         Please enter your credentials to manage your ecosystem.
       </p>
 
-      <form className="space-y-5" onSubmit={handleSubmit}>
+      <form className="space-y-3 md:space-y-5" onSubmit={handleSubmit}>
         <AuthAlert
           variant="error"
           message={localError || error}
@@ -60,7 +60,7 @@ export function LoginForm() {
           onChange={(e: any) => setEmail(e.target.value)}
         />
 
-        <div className="space-y-4">
+        <div className="space-y-2 md:space-y-4">
             <Input
               label="Password"
               type={showPassword ? "text" : "password"}
@@ -95,13 +95,13 @@ export function LoginForm() {
         <Button 
           type="submit"
           disabled={loading}
-          className="w-full bg-primary hover:bg-primary-dark text-white py-6 text-sm rounded-md shadow-sm transition-all mt-4"
+          className="w-full bg-primary hover:bg-primary-dark text-white py-3.5 md:py-6 text-sm rounded-md shadow-sm transition-all mt-2 md:mt-4"
         >
           {loading ? "Logging in..." : "Login"}
         </Button>
       </form>
 
-      <div className="flex items-center my-8">
+      <div className="flex items-center my-4 md:my-8">
         <div className="flex-1 border-t border-neutral-border"></div>
         <div className="flex-1 border-t border-neutral-border"></div>
       </div>

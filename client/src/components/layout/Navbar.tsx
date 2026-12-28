@@ -135,7 +135,7 @@ export function Navbar({
             <Menu size={22} />
           </button>
         )}
-        <h2 className="text-primary font-heading font-bold text-base sm:text-lg lg:text-xl tracking-tight truncate">{title}</h2>
+        <h2 className="text-primary font-heading font-bold text-sm sm:text-lg lg:text-xl leading-tight xl:leading-normal tracking-tight break-words xl:truncate">{title}</h2>
       </div>
 
       {variant === "public" ? (
