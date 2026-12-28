@@ -47,18 +47,18 @@ export function EditUserModal({ isOpen, onClose, userId }: EditUserModalProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-sm p-4">
       <div 
-        className="bg-white rounded-3xl shadow-2xl w-full max-w-[540px] overflow-hidden flex flex-col p-8 md:p-10 relative animate-in fade-in zoom-in-95 duration-200"
+        className="bg-white rounded-3xl shadow-2xl w-full max-w-[540px] max-h-[90vh] overflow-y-auto flex flex-col p-5 sm:p-8 xl:p-10 relative animate-in fade-in zoom-in-95 duration-200"
         role="dialog"
         aria-modal="true"
       >
-        <div className="flex justify-between items-start mb-6">
-          <div>
-            <h2 className="font-heading text-2xl font-bold text-secondary-dark mb-1">Edit User</h2>
+        <div className="flex justify-between items-start gap-3 mb-6">
+          <div className="min-w-0">
+            <h2 className="font-heading text-xl sm:text-2xl font-bold text-secondary-dark mb-1">Edit User</h2>
             <p className="text-secondary-light text-sm">Update employee details and system access permissions.</p>
           </div>
           <button 
             onClick={onClose}
-            className="text-secondary-dark hover:text-primary transition-colors p-1"
+            className="text-secondary-dark hover:text-primary transition-colors p-1 min-w-[44px] min-h-[44px] xl:min-w-0 xl:min-h-0 flex items-center justify-center shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -75,7 +75,7 @@ export function EditUserModal({ isOpen, onClose, userId }: EditUserModalProps) {
         ) : (
           <>
             {/* Profile Header */}
-            <div className="flex items-center space-x-6 mb-8">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 mb-6 xl:mb-8">
               <div className="relative">
                 <div className="w-20 h-20 rounded-xl overflow-hidden border-2 border-primary-dark">
                   <div className="w-full h-full bg-secondary-dark flex items-center justify-center text-white font-bold text-xl">
@@ -104,8 +104,8 @@ export function EditUserModal({ isOpen, onClose, userId }: EditUserModalProps) {
             </div>
 
             {/* Form Inputs */}
-            <div className="space-y-6 mb-8">
-              <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-6 mb-6 xl:mb-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label className="text-[11px] font-bold text-secondary-dark uppercase tracking-widest">Full Name</label>
                   <input 
@@ -128,12 +128,12 @@ export function EditUserModal({ isOpen, onClose, userId }: EditUserModalProps) {
             </div>
 
             {/* Roles */}
-            <div className="mb-8">
-              <div className="flex justify-between items-center mb-4">
+            <div className="mb-6 xl:mb-8">
+              <div className="flex flex-wrap justify-between items-center gap-2 mb-4">
                 <label className="text-[13px] font-bold text-secondary-dark">Access Role Assignment</label>
                 <a href="#" className="text-[11px] font-bold text-primary-dark hover:underline">Permissions Required</a>
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* Admin Card */}
                 <div 
                   onClick={() => setRole(UserRole.ADMIN)}
@@ -177,11 +177,11 @@ export function EditUserModal({ isOpen, onClose, userId }: EditUserModalProps) {
             </div>
 
             {/* Footer */}
-            <div className="flex items-center justify-between mt-auto pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 mt-auto pt-4">
               <button 
                 onClick={onClose} 
                 disabled={isUpdating}
-                className="text-sm font-bold text-secondary-dark hover:text-primary transition-colors disabled:opacity-50"
+                className="text-sm font-bold text-secondary-dark hover:text-primary transition-colors disabled:opacity-50 min-h-[44px] xl:min-h-0"
               >
                 Cancel
               </button>
@@ -189,7 +189,7 @@ export function EditUserModal({ isOpen, onClose, userId }: EditUserModalProps) {
                 <Button 
                   onClick={handleUpdate}
                   disabled={isUpdating || !userId}
-                  className="bg-primary-dark hover:bg-primary text-white py-3 px-6 rounded-lg text-sm font-semibold transition-colors shadow-sm disabled:opacity-50"
+                  className="bg-primary-dark hover:bg-primary text-white py-3 px-6 min-h-[44px] xl:min-h-0 rounded-lg text-sm font-semibold transition-colors shadow-sm disabled:opacity-50"
                 >
                   {isUpdating ? "Saving..." : "Save Changes"}
                 </Button>

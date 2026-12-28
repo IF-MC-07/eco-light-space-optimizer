@@ -80,7 +80,9 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
         {/* Navigation */}
         <nav className="flex flex-col gap-1 px-3">
           {navItems.map((item) => {
-            const isActive = pathname?.startsWith(item.href);
+            const isActive =
+              pathname?.startsWith(item.href) ||
+              (item.href === '/rooms' && pathname?.startsWith('/room-availability'));
             return (
               <Link 
                 key={item.label}

@@ -57,11 +57,11 @@ export function SecuritySettings() {
 
   return (
     <Card className="h-full border-transparent bg-[#F5F7F5] shadow-sm">
-      <CardHeader className="pb-4 pt-6 px-6 flex flex-row items-center gap-2">
-        <ShieldCheck className="w-5 h-5 text-primary-dark" />
+      <CardHeader className="pb-4 pt-6 px-4 sm:px-6 flex flex-row items-center gap-2">
+        <ShieldCheck className="w-5 h-5 text-primary-dark shrink-0" />
         <CardTitle className="text-lg font-bold text-black font-heading">Security Settings</CardTitle>
       </CardHeader>
-      <CardContent className="px-6 pb-6 space-y-5">
+      <CardContent className="px-4 sm:px-6 pb-6 space-y-5">
         <div className="space-y-4">
           <div className="space-y-1.5">
             <label className="text-[10px] font-bold text-secondary uppercase tracking-widest">Old Password</label>

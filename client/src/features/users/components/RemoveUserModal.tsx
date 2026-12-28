@@ -28,20 +28,20 @@ export function RemoveUserModal({ isOpen, onClose, userId, userName = "this user
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-sm p-4">
       <div 
-        className="bg-white shadow-2xl w-full max-w-[480px] flex flex-col relative animate-in fade-in zoom-in-95 duration-200 overflow-hidden"
+        className="bg-white shadow-2xl w-full max-w-[480px] max-h-[90vh] overflow-y-auto flex flex-col relative animate-in fade-in zoom-in-95 duration-200"
         style={{ borderRadius: '16px' }}
         role="alertdialog"
         aria-modal="true"
       >
         {/* Top maroon border accent */}
-        <div className="h-2 w-full bg-[#6B1B32]"></div>
+        <div className="h-2 w-full bg-[#6B1B32] shrink-0"></div>
 
-        <div className="p-8">
-          <div className="flex items-center space-x-5 mb-6">
-            <div className="w-14 h-14 bg-[#F3E8EC] text-[#6B1B32] rounded-2xl flex items-center justify-center shrink-0">
+        <div className="p-5 sm:p-8">
+          <div className="flex items-center space-x-4 sm:space-x-5 mb-5 sm:mb-6">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 bg-[#F3E8EC] text-[#6B1B32] rounded-2xl flex items-center justify-center shrink-0">
               <UserMinus className="w-6 h-6" />
             </div>
-            <h2 className="font-heading text-3xl font-bold text-secondary-dark">Remove User</h2>
+            <h2 className="font-heading text-2xl sm:text-3xl font-bold text-secondary-dark">Remove User</h2>
           </div>
 
           {error && (
@@ -68,18 +68,18 @@ export function RemoveUserModal({ isOpen, onClose, userId, userName = "this user
         </div>
 
         {/* Footer Actions */}
-        <div className="px-8 pb-8 pt-4 bg-[#F8FAFC] flex items-center justify-end space-x-6 border-t border-neutral-border/50">
+        <div className="px-5 pb-5 sm:px-8 sm:pb-8 pt-4 bg-[#F8FAFC] flex flex-wrap items-center justify-end gap-4 sm:gap-6 border-t border-neutral-border/50">
           <button 
             onClick={onClose}
             disabled={loading}
-            className="text-sm font-bold text-secondary-dark hover:text-primary transition-colors disabled:opacity-50"
+            className="text-sm font-bold text-secondary-dark hover:text-primary transition-colors disabled:opacity-50 min-h-[44px] xl:min-h-0"
           >
             Cancel
           </button>
           <Button 
             onClick={handleConfirm}
             disabled={loading || !userId}
-            className="bg-[#6B1B32] hover:bg-[#501324] text-white py-3 px-8 rounded-lg text-sm font-semibold transition-colors shadow-sm disabled:opacity-50"
+            className="bg-[#6B1B32] hover:bg-[#501324] text-white py-3 px-6 sm:px-8 min-h-[44px] xl:min-h-0 rounded-lg text-sm font-semibold transition-colors shadow-sm disabled:opacity-50"
           >
             {loading ? "Removing..." : "Remove User"}
           </Button>
