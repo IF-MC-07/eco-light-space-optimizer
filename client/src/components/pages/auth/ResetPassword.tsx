@@ -24,10 +24,6 @@ export default function ResetPassword() {
       <div className="relative z-10 w-full max-w-md bg-white p-6 sm:p-8 md:p-10 xl:p-12 rounded-2xl shadow-xl shadow-black/5 border border-white/50">
         <ResetPasswordForm />
       </div>
-
-      <div className="relative z-10 mt-8 text-center text-[10px] font-bold text-secondary-light tracking-widest uppercase">
-        SECURE ENVIRONMENT ENABLED • AES-256 ENCRYPTION
-      </div>
     </div>
   );
 }
