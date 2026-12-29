@@ -33,11 +33,11 @@ export function NotificationPreferences() {
 
   return (
     <Card className="border-transparent bg-[#F5F7F5] shadow-sm">
-      <CardHeader className="pb-4 pt-6 px-6 flex flex-row items-center gap-2">
-        <Bell className="w-5 h-5 text-primary-dark" />
+      <CardHeader className="pb-4 pt-6 px-4 sm:px-6 flex flex-row items-center gap-2">
+        <Bell className="w-5 h-5 text-primary-dark shrink-0" />
         <CardTitle className="text-lg font-bold text-black font-heading">Notification Preferences</CardTitle>
       </CardHeader>
-      <CardContent className="px-6 pb-6 space-y-5">
+      <CardContent className="px-4 sm:px-6 pb-6 space-y-5">
         
         {/* Email Alerts Toggle */}
         <div className="flex items-center justify-between">
@@ -56,7 +56,7 @@ export function NotificationPreferences() {
               setEmailAlerts(newVal);
               togglePreference('email_notifications', newVal);
             }}
-            className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+            className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none before:content-[''] before:absolute before:-inset-y-2.5 before:-inset-x-0.5 xl:before:hidden ${
               emailAlerts ? 'bg-primary-dark' : 'bg-neutral-border'
             }`}
           >
@@ -85,7 +85,7 @@ export function NotificationPreferences() {
               setSystemAlerts(newVal);
               togglePreference('system_notifications', newVal);
             }}
-            className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+            className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none before:content-[''] before:absolute before:-inset-y-2.5 before:-inset-x-0.5 xl:before:hidden ${
               systemAlerts ? 'bg-primary-dark' : 'bg-neutral-border'
             }`}
           >
@@ -114,7 +114,7 @@ export function NotificationPreferences() {
               setDailyDigest(newVal);
               togglePreference('daily_digest', newVal);
             }}
-            className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+            className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none before:content-[''] before:absolute before:-inset-y-2.5 before:-inset-x-0.5 xl:before:hidden ${
               dailyDigest ? 'bg-primary-dark' : 'bg-neutral-border'
             }`}
           >

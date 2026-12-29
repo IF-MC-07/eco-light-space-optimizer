@@ -77,6 +77,26 @@ export default function ZoneConfiguration() {
   }, [selectedRoomId]);
 
   const [mode, setMode] = useState<'draw' | 'edit' | 'preview'>('edit');
+  const [isDesktop, setIsDesktop] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+  );
+  const [canvasSizeTick, setCanvasSizeTick] = useState(0);
+  const isReadOnly = !isDesktop;
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
+  useEffect(() => {
+    if (isReadOnly && mode === 'draw') {
+      setMode('edit');
+    }
+  }, [isReadOnly, mode]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fabricRef = useRef<fabric.Canvas | null>(null);
   const fabricModuleRef = useRef<typeof import('fabric') | null>(null);
@@ -140,9 +160,9 @@ export default function ZoneConfiguration() {
     const fabric = fabricModuleRef.current?.fabric;
     if (!fabric) return;
 
-    // We set dimensions based on 16:9 ratio of container width
+    // We set dimensions based on the exact container box (aspect-video / 16:9)
     const containerWidth = containerRef.current.clientWidth;
-    const containerHeight = (containerWidth * 9) / 16;
+    const containerHeight = containerRef.current.clientHeight || (containerWidth * 9) / 16;
 
     const canvas = new fabric.Canvas(canvasRef.current, {
       width: containerWidth,
@@ -155,15 +175,24 @@ export default function ZoneConfiguration() {
     const handleResize = () => {
       if (!containerRef.current || !fabricRef.current) return;
       const newWidth = containerRef.current.clientWidth;
-      const newHeight = (newWidth * 9) / 16;
+      const newHeight = containerRef.current.clientHeight || (newWidth * 9) / 16;
+      if (newWidth <= 0 || newHeight <= 0) return;
       fabricRef.current.setWidth(newWidth);
       fabricRef.current.setHeight(newHeight);
       fabricRef.current.renderAll();
+      setCanvasSizeTick((t) => t + 1);
     };
+
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(handleResize) : null;
+    if (resizeObserver && containerRef.current) {
+      resizeObserver.observe(containerRef.current);
+    }
 
     window.addEventListener('resize', handleResize);
 
     return () => {
+      resizeObserver?.disconnect();
       window.removeEventListener('resize', handleResize);
       canvas?.dispose();
     };
@@ -201,8 +230,8 @@ export default function ZoneConfiguration() {
         cornerColor: z.color,
         cornerSize: 8,
         transparentCorners: false,
-        selectable: mode === 'edit',
-        evented: mode === 'edit',
+        selectable: mode === 'edit' && !isReadOnly,
+        evented: mode === 'edit' && !isReadOnly,
         lockRotation: true,
         skewX: z.skew_x || 0,
         skewY: z.skew_y || 0,
@@ -227,14 +256,14 @@ export default function ZoneConfiguration() {
     canvas.renderAll();
 
     // Restore active object after recreation so dragging doesn't lose selection
-    if (mode === 'edit' && selectedIdRef.current !== null) {
+    if (mode === 'edit' && !isReadOnly && selectedIdRef.current !== null) {
        const activeObj = canvas.getObjects('rect').find(o => o.data?.id === selectedIdRef.current);
        if (activeObj) {
           canvas.setActiveObject(activeObj);
           canvas.renderAll();
        }
     }
-  }, [zonas, mode, selectedCameraId]);
+  }, [zonas, mode, selectedCameraId, canvasSizeTick, isReadOnly, fabricLoaded]);
 
   // Handle Mouse Events for Drawing and Selecting
   useEffect(() => {
@@ -251,6 +280,12 @@ export default function ZoneConfiguration() {
     canvas.off('selection:created');
     canvas.off('selection:updated');
     canvas.off('selection:cleared');
+
+    if (isReadOnly) {
+      canvas.defaultCursor = 'default';
+      canvas.discardActiveObject();
+      return;
+    }
 
     if (mode === 'draw') {
       canvas.defaultCursor = 'crosshair';
@@ -375,7 +410,7 @@ export default function ZoneConfiguration() {
       canvas.discardActiveObject();
     }
 
-  }, [mode, addZona, selectZona, updateZona, zonas.length]);
+  }, [mode, isReadOnly, addZona, selectZona, updateZona, zonas.length]);
 
   // Handle Last Saved Time
   useEffect(() => {
@@ -398,14 +433,27 @@ export default function ZoneConfiguration() {
 
   return (
     <>
-      <div className="max-w-[1400px] mx-auto w-full pb-10 mt-10">
+      <div className="max-w-[1400px] mx-auto w-full pb-10 mt-5 xl:mt-10">
+        {/* Read-only notice below 1024px */}
+        {isReadOnly && (
+          <div className="mb-6 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            <Info size={18} className="mt-0.5 shrink-0 text-amber-600" />
+            <div>
+              <p className="font-bold">Read-only mode</p>
+              <p className="text-xs sm:text-sm text-amber-800 mt-0.5">
+                Zone editing is disabled on screens narrower than 1024px. Please open this page on a desktop to draw, move, delete, or save zones.
+              </p>
+            </div>
+          </div>
+        )}
+
         {/* Header & Controls */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
-          <div>
-            <h1 className="text-[28px] font-heading font-extrabold text-neutral-900 mb-2 leading-none">
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between mb-6 xl:mb-8 gap-4">
+          <div className="min-w-0">
+            <h1 className="text-2xl sm:text-[28px] font-heading font-extrabold text-neutral-900 mb-2 leading-tight xl:leading-none">
               Detection Zone Configuration
             </h1>
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4">
               <div className="flex items-center gap-1.5 px-3 py-1 bg-[#E8F5E9] text-primary rounded-full text-xs font-bold shadow-sm">
                 <div className="w-2 h-2 rounded-full bg-primary animate-pulse"></div>
                 Live Preview
@@ -414,8 +462,8 @@ export default function ZoneConfiguration() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-             <div className="relative group bg-white/80 backdrop-blur-sm border border-neutral-border/80 rounded-xl px-4 py-2.5 flex items-center gap-3 cursor-pointer hover:border-primary/40 hover:bg-white transition-all shadow-sm focus-within:ring-4 focus-within:ring-primary/10">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full xl:w-auto">
+             <div className="relative group w-full sm:w-auto bg-white/80 backdrop-blur-sm border border-neutral-border/80 rounded-xl px-4 py-2.5 min-h-[44px] xl:min-h-0 flex items-center gap-3 cursor-pointer hover:border-primary/40 hover:bg-white transition-all shadow-sm focus-within:ring-4 focus-within:ring-primary/10">
                <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-transparent rounded-xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
                <select
                  className="relative z-10 w-full text-sm font-bold text-secondary-dark leading-none outline-none appearance-none bg-transparent cursor-pointer pr-6"
@@ -436,10 +484,10 @@ export default function ZoneConfiguration() {
                    ))
                  )}
                </select>
-               <ChevronDown size={14} className="text-secondary-light absolute right-4 group-hover:text-primary transition-colors" />
+               <ChevronDown size={14} className="text-secondary-light absolute right-4 group-hover:text-primary transition-colors pointer-events-none" />
              </div>
              
-             <div className="relative group bg-white/80 backdrop-blur-sm border border-neutral-border/80 rounded-xl px-4 py-2.5 flex items-center gap-3 cursor-pointer hover:border-primary/40 hover:bg-white transition-all shadow-sm focus-within:ring-4 focus-within:ring-primary/10">
+             <div className="relative group w-full sm:w-auto bg-white/80 backdrop-blur-sm border border-neutral-border/80 rounded-xl px-4 py-2.5 min-h-[44px] xl:min-h-0 flex items-center gap-3 cursor-pointer hover:border-primary/40 hover:bg-white transition-all shadow-sm focus-within:ring-4 focus-within:ring-primary/10">
                <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-transparent rounded-xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
                <select 
                  className="relative z-10 w-full text-sm font-bold text-secondary-dark leading-none outline-none appearance-none bg-transparent cursor-pointer pr-6"
@@ -456,23 +504,25 @@ export default function ZoneConfiguration() {
                    ))
                  )}
                </select>
-               <ChevronDown size={14} className="text-secondary-light absolute right-4 group-hover:text-primary transition-colors" />
+               <ChevronDown size={14} className="text-secondary-light absolute right-4 group-hover:text-primary transition-colors pointer-events-none" />
              </div>
           </div>
         </div>
 
         {/* Main Workspace Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 xl:grid-cols-4 gap-6 xl:gap-8">
           
           {/* Left Column (Image Area & Toolbars) - 3 Columns */}
-          <div className="lg:col-span-3 flex flex-col">
+          <div className="xl:col-span-3 flex flex-col min-w-0">
             
             {/* Toolbar */}
-            <div className="flex justify-between items-center mb-4">
-              <div className="flex items-center bg-[#E2E8F0]/30 p-1 rounded-lg">
+            <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
+              <div className="flex flex-wrap items-center bg-[#E2E8F0]/30 p-1 rounded-lg gap-1 xl:gap-0">
                 <button 
+                  type="button"
+                  disabled={isReadOnly}
                   onClick={() => setMode('draw')}
-                  className={`flex items-center gap-2.5 px-4 py-2 rounded-md shadow-[0_1px_3px_rgba(0,0,0,0.05)] text-sm font-bold border-transparent transition-all ${mode === 'draw' ? 'bg-white text-primary' : 'text-secondary hover:text-secondary-dark'}`}
+                  className={`flex items-center gap-2.5 px-3 sm:px-4 py-2 min-h-[44px] xl:min-h-0 rounded-md shadow-[0_1px_3px_rgba(0,0,0,0.05)] text-xs sm:text-sm font-bold border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed ${mode === 'draw' ? 'bg-white text-primary' : 'text-secondary hover:text-secondary-dark'}`}
                 >
                   <div className="flex items-center justify-center">
                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
@@ -480,29 +530,34 @@ export default function ZoneConfiguration() {
                   Draw Zone
                 </button>
                 <button 
+                  type="button"
+                  disabled={isReadOnly}
                   onClick={() => setMode('edit')}
-                  className={`flex items-center gap-2.5 px-5 py-2 text-sm font-bold rounded-md transition-colors ${mode === 'edit' ? 'bg-white text-primary shadow-[0_1px_3px_rgba(0,0,0,0.05)]' : 'text-secondary hover:text-secondary-dark'}`}
+                  className={`flex items-center gap-2.5 px-3 sm:px-5 py-2 min-h-[44px] xl:min-h-0 text-xs sm:text-sm font-bold rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${mode === 'edit' ? 'bg-white text-primary shadow-[0_1px_3px_rgba(0,0,0,0.05)]' : 'text-secondary hover:text-secondary-dark'}`}
                 >
                   <Move size={16} /> Move / Edit
                 </button>
                 <button 
+                  type="button"
                   onClick={() => setMode('preview')}
-                  className={`flex items-center gap-2.5 px-5 py-2 text-sm font-bold rounded-md transition-colors ${mode === 'preview' ? 'bg-white text-primary shadow-[0_1px_3px_rgba(0,0,0,0.05)]' : 'text-secondary hover:text-secondary-dark'}`}
+                  className={`flex items-center gap-2.5 px-3 sm:px-5 py-2 min-h-[44px] xl:min-h-0 text-xs sm:text-sm font-bold rounded-md transition-colors ${mode === 'preview' ? 'bg-white text-primary shadow-[0_1px_3px_rgba(0,0,0,0.05)]' : 'text-secondary hover:text-secondary-dark'}`}
                 >
                   <Eye size={16} /> Inference Preview
                 </button>
               </div>
 
               <button 
+                type="button"
+                disabled={isReadOnly}
                 onClick={handleClearAll}
-                className="flex items-center gap-2 text-tertiary px-4 py-2 text-sm font-bold hover:bg-red-50 rounded-md transition-colors"
+                className="flex items-center gap-2 text-tertiary px-4 py-2 min-h-[44px] xl:min-h-0 text-sm font-bold hover:bg-red-50 rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Trash2 size={16} /> Delete All
               </button>
             </div>
 
             {/* Canvas / Image Area */}
-            <div ref={containerRef} className="relative w-full bg-[#0F172A] rounded-2xl overflow-hidden shadow-elevated border border-neutral-border border-opacity-50 min-h-[400px]">
+            <div ref={containerRef} className="relative w-full aspect-video bg-[#0F172A] rounded-2xl overflow-hidden shadow-elevated border border-neutral-border border-opacity-50">
                {/* Stream Background */}
                {selectedCameraId ? (
                  <img 
@@ -519,11 +574,11 @@ export default function ZoneConfiguration() {
                )}
 
                {/* Fabric overlay */}
-               <div className={`relative w-full h-full z-10 ${mode === 'preview' ? 'opacity-0 pointer-events-none' : 'block'}`}>
+               <div className={`absolute inset-0 w-full h-full z-10 ${mode === 'preview' ? 'opacity-0 pointer-events-none' : 'block'}`}>
                  <canvas ref={canvasRef} />
                </div>
                
-               {mode === 'draw' && (
+               {mode === 'draw' && !isReadOnly && (
                  <div className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-black/80 backdrop-blur-md text-white px-5 py-3 rounded-lg flex items-center gap-3 text-sm font-semibold border border-white/10 shadow-2xl z-20 pointer-events-none">
                    <MousePointer2 size={18} className="text-white/80" /> 
                    <span>Click and drag to draw a new zone</span>
@@ -532,7 +587,7 @@ export default function ZoneConfiguration() {
             </div>
 
             {/* Canvas Footer */}
-            <div className="flex items-center gap-6 mt-3 px-2 text-[11px] font-bold text-secondary-light">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mt-3 px-2 text-[11px] font-bold text-secondary-light">
               <div className="flex items-center gap-1.5 hover:text-secondary cursor-default transition-colors">
                  <Info size={14} /> Koordinat berdasarkan resolusi 1920x1080
               </div>
@@ -543,7 +598,7 @@ export default function ZoneConfiguration() {
           </div>
 
           {/* Right Column (Sidebar Configuration Panels) - 1 Column */}
-          <div className="lg:col-span-1 flex flex-col gap-8 bg-[#F8FAFC] p-6 rounded-2xl border border-neutral-border/50">
+          <div className="xl:col-span-1 flex flex-col gap-6 xl:gap-8 bg-[#F8FAFC] p-4 sm:p-6 rounded-2xl border border-neutral-border/50 min-w-0">
             
             {/* Panel: Zone List */}
             <div>
@@ -565,14 +620,17 @@ export default function ZoneConfiguration() {
                     </div>
                     <div className="flex items-center gap-2">
                       <button 
+                        type="button"
                         onClick={(e) => { e.stopPropagation(); selectZona(z.zone_id!); }}
-                        className="text-secondary-light hover:text-primary transition-colors"
+                        className="text-secondary-light hover:text-primary transition-colors min-w-[44px] min-h-[44px] xl:min-w-0 xl:min-h-0 flex items-center justify-center"
                       >
                         <Pencil size={14} />
                       </button>
                       <button 
+                        type="button"
+                        disabled={isReadOnly}
                         onClick={(e) => { e.stopPropagation(); setDeleteTarget(z.zone_id!); setDeleteAlertOpen(true); }}
-                        className="text-secondary-light hover:text-tertiary transition-colors"
+                        className="text-secondary-light hover:text-tertiary transition-colors disabled:opacity-40 disabled:cursor-not-allowed min-w-[44px] min-h-[44px] xl:min-w-0 xl:min-h-0 flex items-center justify-center"
                       >
                         <Trash2 size={14} />
                       </button>
@@ -583,6 +641,8 @@ export default function ZoneConfiguration() {
 
               {/* Add Zone Button */}
               <button 
+                type="button"
+                disabled={isReadOnly}
                 onClick={() => {
                   addZona({
                     zone_name: `Zone ${zonas.length + 1}`,
@@ -591,7 +651,7 @@ export default function ZoneConfiguration() {
                   });
                   setMode('edit');
                 }}
-                className="w-full py-4 border-2 border-dashed border-secondary-light text-secondary-dark font-bold text-sm rounded-lg flex items-center justify-center gap-2 hover:bg-[#F1F5F9] hover:border-secondary transition-all"
+                className="w-full py-4 border-2 border-dashed border-secondary-light text-secondary-dark font-bold text-sm rounded-lg flex items-center justify-center gap-2 hover:bg-[#F1F5F9] hover:border-secondary transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Plus size={18} /> Add New Zone
               </button>
@@ -609,8 +669,9 @@ export default function ZoneConfiguration() {
                      <label className="text-[10px] font-extrabold text-secondary uppercase tracking-widest mb-2 block">Zone Name</label>
                      <div className="relative group">
                        <input 
-                         className="w-full bg-[#E2E8F0]/60 border-none rounded-md px-3 py-2.5 text-sm font-bold text-neutral-900 focus:ring-1 focus:ring-primary outline-none transition-shadow pr-10"
+                         className="w-full bg-[#E2E8F0]/60 border-none rounded-md px-3 py-2.5 text-sm font-bold text-neutral-900 focus:ring-1 focus:ring-primary outline-none transition-shadow pr-10 disabled:opacity-60 disabled:cursor-not-allowed"
                          value={selectedZoneData.zone_name}
+                         disabled={isReadOnly}
                          onChange={(e) => updateZona(selectedId!, { zone_name: e.target.value })}
                          placeholder="Enter zone name..."
                        />
@@ -647,7 +708,8 @@ export default function ZoneConfiguration() {
                           <span className="text-[9px] font-bold text-secondary uppercase tracking-wider block">Skew X</span>
                           <input 
                             type="number"
-                            className="bg-transparent border-none w-full text-sm font-extrabold outline-none"
+                            disabled={isReadOnly}
+                            className="bg-transparent border-none w-full text-sm font-extrabold outline-none disabled:opacity-60 disabled:cursor-not-allowed"
                             value={Math.round(selectedZoneData.skew_x || 0)}
                             onChange={(e) => updateZona(selectedId!, { skew_x: parseInt(e.target.value) || 0 })}
                           />
@@ -656,7 +718,8 @@ export default function ZoneConfiguration() {
                           <span className="text-[9px] font-bold text-secondary uppercase tracking-wider block">Skew Y</span>
                           <input 
                             type="number"
-                            className="bg-transparent border-none w-full text-sm font-extrabold outline-none"
+                            disabled={isReadOnly}
+                            className="bg-transparent border-none w-full text-sm font-extrabold outline-none disabled:opacity-60 disabled:cursor-not-allowed"
                             value={Math.round(selectedZoneData.skew_y || 0)}
                             onChange={(e) => updateZona(selectedId!, { skew_y: parseInt(e.target.value) || 0 })}
                           />
@@ -668,12 +731,15 @@ export default function ZoneConfiguration() {
                      <label className="text-[10px] font-extrabold text-secondary uppercase tracking-widest mb-3 block">Detection Color</label>
                      <div className="flex gap-3">
                         {['#1B4D1E', '#3B82F6', '#F59E0B', '#A855F7'].map(color => (
-                          <div 
+                          <button
+                            type="button"
                             key={color}
+                            disabled={isReadOnly}
                             onClick={() => updateZona(selectedId!, { color: color })}
-                            className={`w-8 h-8 rounded-full cursor-pointer transition-transform ${selectedZoneData.color === color ? 'ring-2 ring-offset-2 border border-white scale-110' : 'hover:scale-105'}`}
+                            className={`w-9 h-9 xl:w-8 xl:h-8 rounded-full cursor-pointer transition-transform disabled:opacity-50 disabled:cursor-not-allowed ${selectedZoneData.color === color ? 'ring-2 ring-offset-2 border border-white scale-110' : 'hover:scale-105'}`}
                             style={{ backgroundColor: color, borderColor: selectedZoneData.color === color ? color : undefined }}
-                          ></div>
+                            aria-label={`Set color ${color}`}
+                          ></button>
                         ))}
                      </div>
                    </div>
@@ -686,8 +752,8 @@ export default function ZoneConfiguration() {
 
                <Button 
                  onClick={saveAll}
-                 disabled={isSaving}
-                 className="w-full bg-[#0A3A17] hover:bg-[#1B4D1E] text-white flex items-center justify-center gap-2 py-3.5 rounded-lg shadow-[0_4px_14px_rgba(10,58,23,0.2)] transition-all font-bold text-sm disabled:opacity-70"
+                 disabled={isSaving || isReadOnly}
+                 className="w-full min-h-[44px] xl:min-h-0 bg-[#0A3A17] hover:bg-[#1B4D1E] text-white flex items-center justify-center gap-2 py-3.5 rounded-lg shadow-[0_4px_14px_rgba(10,58,23,0.2)] transition-all font-bold text-sm disabled:opacity-70"
                >
                  <Database size={18} className="fill-white/10" /> {isSaving ? 'Saving...' : 'Save to Database'}
                </Button>

@@ -226,14 +226,14 @@ export function OccupancyGrid({
   return (
     <div className="w-full space-y-6">
       {/* Toolbar Atas: Filter Status, Dropdown Urutkan, & Toggle Simulasi */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 bg-white rounded-xl border border-neutral-border shadow-xs">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 p-4 bg-white rounded-xl border border-neutral-border shadow-xs">
         {/* Chip status: 4 chip dalam satu baris */}
         <div className="flex items-center gap-2 flex-wrap">
           {/* Semua (n) */}
           <button
             type="button"
             onClick={() => setFilterCategory('all')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border ${
+            className={`px-3 py-1.5 min-h-[44px] xl:min-h-0 rounded-lg text-xs font-semibold transition-all border ${
               filterCategory === 'all'
                 ? 'bg-secondary-dark text-white border-secondary-dark shadow-xs font-bold'
                 : 'bg-neutral text-secondary border-neutral-border hover:bg-neutral-border/50'
@@ -247,7 +247,7 @@ export function OccupancyGrid({
             type="button"
             disabled={counts.padat === 0}
             onClick={() => setFilterCategory('padat')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] xl:min-h-0 rounded-lg text-xs font-semibold transition-all border ${
               counts.padat === 0
                 ? 'opacity-40 cursor-not-allowed bg-neutral text-secondary border-neutral-border'
                 : filterCategory === 'padat'
@@ -265,7 +265,7 @@ export function OccupancyGrid({
             type="button"
             disabled={counts.tersedia === 0}
             onClick={() => setFilterCategory('tersedia')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] xl:min-h-0 rounded-lg text-xs font-semibold transition-all border ${
               counts.tersedia === 0
                 ? 'opacity-40 cursor-not-allowed bg-neutral text-secondary border-neutral-border'
                 : filterCategory === 'tersedia'
@@ -284,7 +284,7 @@ export function OccupancyGrid({
               type="button"
               disabled={counts.perluDicek === 0}
               onClick={() => setFilterCategory('perlu_dicek')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] xl:min-h-0 rounded-lg text-xs font-semibold transition-all border ${
                 counts.perluDicek === 0
                   ? 'opacity-40 cursor-not-allowed bg-neutral text-secondary border-neutral-border'
                   : filterCategory === 'perlu_dicek'
@@ -300,7 +300,7 @@ export function OccupancyGrid({
         </div>
 
         {/* Kontrol Kanan: Dropdown Urutkan & Toggle Simulasi */}
-        <div className="flex items-center gap-4 flex-wrap shrink-0 self-end lg:self-center">
+        <div className="flex items-center gap-4 flex-wrap w-full xl:w-auto justify-between sm:justify-start self-start xl:self-center xl:shrink-0">
           {/* Dropdown Urutkan */}
           <div className="flex items-center gap-2">
             <label
@@ -313,7 +313,7 @@ export function OccupancyGrid({
               id="sort-select"
               value={effectiveSortOption}
               onChange={(e) => setUserSortOption(e.target.value as SortOption)}
-              className="bg-neutral text-secondary-dark border border-neutral-border text-xs font-semibold rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-primary/40 cursor-pointer"
+              className="bg-neutral text-secondary-dark border border-neutral-border text-xs font-semibold rounded-lg px-2.5 py-1.5 min-h-[44px] xl:min-h-0 focus:outline-none focus:ring-2 focus:ring-primary/40 cursor-pointer"
             >
               <option value="lowest_occupancy">Lowest occupancy</option>
               <option value="busy_first">Busy first</option>
@@ -346,7 +346,7 @@ export function OccupancyGrid({
             <button
               type="button"
               onClick={() => setFilterCategory('all')}
-              className="mt-2 text-xs font-bold text-primary hover:underline"
+              className="mt-2 px-3 xl:px-0 min-h-[44px] xl:min-h-0 text-xs font-bold text-primary hover:underline"
             >
               Reset filter status
             </button>

@@ -133,6 +133,15 @@ class MQTTCommander:
                             logger.warning(f"⚠️ 0 rows updated for light_controls: Room {room_id}, Relay {relay_channel} -> {status} (Not found in DB)")
                         else:
                             logger.info(f"💾 Updated light status in DB: Room {room_id}, Relay {relay_channel} -> {status}")
+                        try:
+                            from app.decision_engine import decision_engine
+                            decision_engine.sync_light_relay_status(room_id, relay_channel, status)
+                        except Exception as sync_err:
+                            logger.error(
+                                f"❌ Failed to sync decision_engine light status "
+                                f"(Room {room_id}, Relay {relay_channel}): {sync_err}",
+                                exc_info=True,
+                            )
 
                 # Update AC
                 if ac_status is not None:

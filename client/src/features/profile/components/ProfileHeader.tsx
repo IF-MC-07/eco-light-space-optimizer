@@ -25,8 +25,8 @@ export function ProfileHeader() {
   if (isLoading) return <div className="h-40 bg-[#F5F7F5] rounded-3xl animate-pulse" />;
 
   return (
-    <div className="w-full bg-[#F5F7F5] rounded-3xl p-8 relative overflow-hidden">
-      <div className="relative z-10 flex flex-col md:flex-row items-center gap-8">
+    <div className="w-full bg-[#F5F7F5] rounded-3xl p-5 sm:p-8 relative overflow-hidden">
+      <div className="relative z-10 flex flex-col md:flex-row items-center gap-5 sm:gap-8">
         <div className="relative group">
           <div className="w-24 h-24 rounded-3xl bg-primary-dark flex items-center justify-center text-white text-3xl font-bold shadow-lg overflow-hidden">
             {user?.avatar ? (
@@ -37,7 +37,7 @@ export function ProfileHeader() {
           </div>
           <button 
             onClick={() => fileInputRef.current?.click()}
-            className="absolute -bottom-2 -right-2 w-8 h-8 bg-white text-primary-dark rounded-xl flex items-center justify-center shadow-md border-2 border-primary-dark/10 hover:bg-primary-dark hover:text-white transition-all"
+            className="absolute -bottom-2 -right-2 w-10 h-10 xl:w-8 xl:h-8 bg-white text-primary-dark rounded-xl flex items-center justify-center shadow-md border-2 border-primary-dark/10 hover:bg-primary-dark hover:text-white transition-all"
           >
             <Camera className="w-4 h-4" />
           </button>
@@ -51,14 +51,14 @@ export function ProfileHeader() {
         </div>
         
         <div className="flex flex-col items-center md:items-start text-center md:text-left gap-2">
-          <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-heading font-black text-black">{user?.name}</h1>
-            <Badge className="bg-primary/20 text-primary-dark border-transparent font-bold uppercase text-[10px] tracking-widest px-2 py-0.5">
+          <div className="flex flex-wrap justify-center md:justify-start items-center gap-2 sm:gap-3">
+            <h1 className="text-2xl sm:text-3xl font-heading font-black text-black break-words">{user?.name}</h1>
+            <Badge className="bg-primary/20 text-primary-dark border-transparent font-bold uppercase text-[10px] tracking-widest px-2 py-0.5 shrink-0">
               {user?.role}
             </Badge>
           </div>
           
-          <div className="flex flex-wrap justify-center md:justify-start items-center gap-6 text-sm font-medium text-secondary">
+          <div className="flex flex-wrap justify-center md:justify-start items-center gap-3 sm:gap-6 text-sm font-medium text-secondary break-all sm:break-normal">
             <div className="flex items-center gap-2">
               <Mail className="w-4 h-4 text-primary" />
               {user?.email}

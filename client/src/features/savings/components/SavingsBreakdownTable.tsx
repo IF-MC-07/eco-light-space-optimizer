@@ -20,12 +20,12 @@ export function SavingsBreakdownTable({ filters }: SavingsBreakdownTableProps) {
 
   return (
     <Card className="border-transparent shadow-sm">
-      <CardHeader className="pb-4 pt-6 px-6">
+      <CardHeader className="pb-4 pt-6 px-4 sm:px-6">
         <CardTitle className="text-lg text-black font-heading font-bold">
           Energy Breakdown per Room
         </CardTitle>
       </CardHeader>
-      <CardContent className="px-6 pb-6">
+      <CardContent className="px-4 sm:px-6 pb-6">
         {isLoading ? (
           <div className="space-y-3 py-4">
             <Skeleton className="h-6 w-full" />
@@ -42,7 +42,7 @@ export function SavingsBreakdownTable({ filters }: SavingsBreakdownTableProps) {
           />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left">
+            <table className="w-full min-w-[600px] text-sm text-left">
               <thead className="text-xs text-secondary font-bold uppercase tracking-wider border-b border-neutral-border">
                 <tr>
                   <th className="pb-3 px-3">Room</th>

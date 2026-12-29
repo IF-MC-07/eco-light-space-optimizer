@@ -192,13 +192,13 @@ export function AddDeviceModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-sm p-4">
       <div
-        className="bg-white rounded-3xl shadow-2xl w-full max-w-[480px] overflow-hidden flex flex-col relative animate-in fade-in zoom-in-95 duration-200"
+        className="bg-white rounded-3xl shadow-2xl w-full max-w-[480px] max-h-[90vh] overflow-y-auto flex flex-col relative animate-in fade-in zoom-in-95 duration-200"
         role="dialog"
         aria-modal="true"
       >
-        <div className="px-8 pt-8 pb-6 flex justify-between items-start">
-          <div>
-            <h2 className="font-heading text-2xl font-bold text-secondary-dark mb-1">
+        <div className="px-5 pt-5 pb-4 sm:px-8 sm:pt-8 sm:pb-6 flex justify-between items-start gap-3">
+          <div className="min-w-0">
+            <h2 className="font-heading text-xl sm:text-2xl font-bold text-secondary-dark mb-1">
               Add New Device
             </h2>
             <p className="text-secondary-light text-sm leading-relaxed max-w-[320px]">
@@ -207,13 +207,13 @@ export function AddDeviceModal({
           </div>
           <button
             onClick={handleClose}
-            className="text-secondary-dark hover:text-primary transition-colors p-1"
+            className="text-secondary-dark hover:text-primary transition-colors p-1 min-w-[44px] min-h-[44px] xl:min-w-0 xl:min-h-0 flex items-center justify-center shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="px-8 space-y-5">
+        <div className="px-5 sm:px-8 space-y-5">
           {error && type !== "CAMERA" && (
             <div className="p-3 bg-red-100 text-red-600 rounded-lg text-sm">
               Error creating device. Please try again.
@@ -425,18 +425,18 @@ export function AddDeviceModal({
           </div>
         </div>
 
-        <div className="px-8 py-8 bg-white flex items-center justify-end space-x-8 mt-2">
+        <div className="px-5 py-5 sm:px-8 sm:py-8 bg-white flex flex-wrap items-center justify-end gap-4 sm:gap-8 mt-2">
           <button
             onClick={handleClose}
             disabled={isPending || isCustomPending}
-            className="text-sm font-bold text-secondary-dark hover:text-primary transition-colors disabled:opacity-50"
+            className="text-sm font-bold text-secondary-dark hover:text-primary transition-colors disabled:opacity-50 min-h-[44px] xl:min-h-0"
           >
             Cancel
           </button>
           <Button
             onClick={handleCreate}
             disabled={isPending || isCustomPending || !roomId || !isFormValid()}
-            className="bg-primary-dark hover:bg-primary text-white py-3 px-6 rounded-lg text-sm font-semibold transition-colors shadow-sm flex items-center space-x-2 disabled:opacity-50"
+            className="bg-primary-dark hover:bg-primary text-white py-3 px-6 min-h-[44px] xl:min-h-0 rounded-lg text-sm font-semibold transition-colors shadow-sm flex items-center space-x-2 disabled:opacity-50"
           >
             <MonitorSpeaker className="w-5 h-5" />
             <span>

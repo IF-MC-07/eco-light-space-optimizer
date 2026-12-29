@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '../../../components/ui
 import { Power, AlertTriangle, ChevronRight, CheckCircle2, XCircle, X } from 'lucide-react';
 import { useMonitoring } from '../../../hooks/useMonitoring';
 import { useRooms } from '../../rooms/hooks';
+import { useDevices as useIotDevices } from '../../iot-device/hooks';
 
 interface ExecutionResultItem {
   roomId: string | number;
@@ -17,6 +18,15 @@ interface ExecutionResultItem {
 export function MasterControls() {
   const { fetchDevices, updateDevice } = useMonitoring();
   const { data: roomsRes } = useRooms();
+  const { data: iotRes } = useIotDevices();
+  const iotList = (iotRes as any)?.data || iotRes || [];
+
+  const getRoomId = (d: any) => {
+    const iot = Array.isArray(iotList)
+      ? iotList.find((i: any) => String(i.device_id) === String(d.device_id))
+      : null;
+    return String(d.room_id || d.Room?.room_id || iot?.room_id || '');
+  };
 
   const [devices, setDevices] = useState<any[]>([]);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -37,74 +47,49 @@ export function MasterControls() {
   const nonSimRoomIds = new Set(nonSimRooms.map((r: any) => String(r.room_id)));
 
   // Perangkat milik ruangan non-simulasi
-  const affectedDevices = devices.filter((d: any) => {
-    const rId = String(d.room_id || d.Room?.room_id || '');
-    return nonSimRoomIds.has(rId);
-  });
+  const affectedDevices = devices.filter((d: any) => nonSimRoomIds.has(getRoomId(d)));
 
   const handleKillAllExecute = async () => {
     setIsExecuting(true);
+    const fresh = await fetchDevices();
+    if (!fresh.success || !fresh.data) {
+      setIsExecuting(false);
+      setShowConfirmModal(false);
+      alert('Failed to load devices. No command was sent.');
+      return;
+    }
+    setDevices(fresh.data);
+
     const results: ExecutionResultItem[] = [];
 
-    // Kelompokkan perangkat per ruangan
-    const devicesByRoom = new Map<string, any[]>();
-    for (const dev of affectedDevices) {
-      const rId = String(dev.room_id || dev.Room?.room_id || '');
-      if (!devicesByRoom.has(rId)) devicesByRoom.set(rId, []);
-      devicesByRoom.get(rId)!.push(dev);
-    }
-
     for (const room of nonSimRooms) {
-      const rId = String(room.room_id);
-      const roomDevs = devicesByRoom.get(rId) || [];
+      const roomDevs = fresh.data.filter(
+        (d: any) => getRoomId(d) === String(room.room_id)
+      );
 
       if (roomDevs.length === 0) {
         results.push({
           roomId: room.room_id,
           roomName: room.room_name,
-          success: true,
-          hasAc: false,
-          statusText: 'Command sent',
-          message: 'No active devices',
+          success: false,
+          statusText: 'Skipped',
+          message: 'No registered devices, nothing sent',
         });
         continue;
       }
 
-      let roomSuccess = true;
       let failureReason = '';
-      let hasAcDevice = false;
-
       for (const dev of roomDevs) {
-        const isAc = (dev.ac_controls && dev.ac_controls.length > 0) || (dev.type || '').toUpperCase() === 'AC';
-        if (isAc) hasAcDevice = true;
-
-        try {
-          const res = await updateDevice(dev.device_id, { device_status: 'nonaktif' });
-          if (!res?.success) {
-            roomSuccess = false;
-            failureReason = res?.message || 'Failed to respond';
-          }
-        } catch (err: any) {
-          roomSuccess = false;
-          failureReason = err?.message || 'Connection lost';
-        }
+        const res = await updateDevice(dev.device_id, { device_status: 'nonaktif' });
+        if (!res.success) failureReason = res.message || 'Failed to respond';
       }
-
-      const statusText = !roomSuccess
-        ? 'Failed'
-        : hasAcDevice
-        ? 'Command sent, unconfirmed by device'
-        : 'Command sent';
 
       results.push({
         roomId: room.room_id,
         roomName: room.room_name,
-        success: roomSuccess,
-        hasAc: hasAcDevice,
-        statusText,
-        message: roomSuccess
-          ? (hasAcDevice ? 'Power kill command sent (AC unconfirmed)' : 'Relay kill command sent to broker')
-          : failureReason,
+        success: !failureReason,
+        statusText: failureReason ? 'Failed' : 'Command sent',
+        message: failureReason || 'Not confirmed by device',
       });
     }
 
@@ -112,10 +97,8 @@ export function MasterControls() {
     setShowConfirmModal(false);
     setExecutionResults(results);
 
-    // Refresh devices setelah eksekusi
-    fetchDevices().then((res) => {
-      if (res.success && res.data) setDevices(res.data);
-    });
+    const after = await fetchDevices();
+    if (after.success && after.data) setDevices(after.data);
   };
 
   return (
@@ -171,7 +154,7 @@ export function MasterControls() {
       {/* Modal Konfirmasi Kill All Power */}
       {showConfirmModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-neutral-border animate-in fade-in zoom-in duration-150">
+          <div className="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-xl border border-neutral-border animate-in fade-in zoom-in duration-150">
             <div className="flex items-start gap-4 mb-4">
               <div className="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center shrink-0">
                 <AlertTriangle size={24} />
@@ -198,12 +181,12 @@ export function MasterControls() {
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3">
+            <div className="flex flex-wrap items-center justify-end gap-3">
               <button
                 type="button"
                 disabled={isExecuting}
                 onClick={() => setShowConfirmModal(false)}
-                className="px-4 py-2 text-xs font-bold text-secondary-dark hover:bg-slate-100 rounded-xl transition-colors disabled:opacity-50"
+                className="px-4 py-2 min-h-[44px] xl:min-h-0 text-xs font-bold text-secondary-dark hover:bg-slate-100 rounded-xl transition-colors disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -211,7 +194,7 @@ export function MasterControls() {
                 type="button"
                 disabled={isExecuting}
                 onClick={handleKillAllExecute}
-                className="px-5 py-2 text-xs font-bold text-white bg-red-600 hover:bg-red-700 rounded-xl transition-colors shadow-sm disabled:opacity-50 flex items-center gap-2"
+                className="px-5 py-2 min-h-[44px] xl:min-h-0 text-xs font-bold text-white bg-red-600 hover:bg-red-700 rounded-xl transition-colors shadow-sm disabled:opacity-50 flex items-center gap-2"
               >
                 {isExecuting ? 'Processing...' : 'Yes, Kill All Power'}
               </button>
@@ -223,39 +206,39 @@ export function MasterControls() {
       {/* Modal Hasil Eksekusi per Ruangan */}
       {executionResults && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-neutral-border animate-in fade-in zoom-in duration-150">
-            <div className="flex items-center justify-between pb-3 border-b border-neutral-border mb-4">
+          <div className="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col p-5 sm:p-6 shadow-xl border border-neutral-border animate-in fade-in zoom-in duration-150">
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-neutral-border mb-4 shrink-0">
               <h3 className="text-base font-bold text-black font-heading">Kill All Power Execution Results</h3>
               <button
                 type="button"
                 onClick={() => setExecutionResults(null)}
-                className="text-slate-400 hover:text-black transition-colors"
+                className="text-slate-400 hover:text-black transition-colors min-w-[44px] min-h-[44px] xl:min-w-0 xl:min-h-0 flex items-center justify-center -mr-2 xl:mr-0 shrink-0"
               >
                 <X size={18} />
               </button>
             </div>
 
-            <div className="max-h-72 overflow-y-auto space-y-2 pr-1 mb-6">
+            <div className="flex-1 min-h-0 max-h-72 overflow-y-auto space-y-2 pr-1 mb-6">
               {executionResults.map((res: ExecutionResultItem) => (
                 <div
                   key={res.roomId}
-                  className={`p-3 rounded-xl border flex items-center justify-between text-xs ${
+                  className={`p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs ${
                     res.success ? 'bg-green-50/70 border-green-200' : 'bg-red-50/70 border-red-200'
                   }`}
                 >
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     {res.success ? (
                       <CheckCircle2 size={16} className="text-green-600 shrink-0" />
                     ) : (
                       <XCircle size={16} className="text-red-600 shrink-0" />
                     )}
-                    <div>
-                      <p className="font-bold text-black">{res.roomName}</p>
-                      <p className="text-[11px] text-secondary mt-0.5">{res.message}</p>
+                    <div className="min-w-0">
+                      <p className="font-bold text-black break-words">{res.roomName}</p>
+                      <p className="text-[11px] text-secondary mt-0.5 break-words">{res.message}</p>
                     </div>
                   </div>
                   <span
-                    className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                    className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase self-start sm:self-center shrink-0 ${
                       res.success ? 'bg-blue-100 text-blue-800' : 'bg-red-100 text-red-800'
                     }`}
                   >
@@ -265,11 +248,11 @@ export function MasterControls() {
               ))}
             </div>
 
-            <div className="flex justify-end">
+            <div className="flex justify-end shrink-0">
               <button
                 type="button"
                 onClick={() => setExecutionResults(null)}
-                className="px-5 py-2 text-xs font-bold text-white bg-primary-dark hover:bg-primary rounded-xl transition-colors shadow-sm"
+                className="px-5 py-2 min-h-[44px] xl:min-h-0 text-xs font-bold text-white bg-primary-dark hover:bg-primary rounded-xl transition-colors shadow-sm"
               >
                 Close
               </button>

@@ -17,7 +17,7 @@ export default function ForgotPassword() {
         </div>
       </div>
 
-      <div className="relative z-10 w-full max-w-md bg-white p-10 md:p-12 rounded-2xl shadow-xl shadow-black/5 border border-white/50">
+      <div className="relative z-10 w-full max-w-md bg-white p-6 sm:p-8 md:p-10 xl:p-12 rounded-2xl shadow-xl shadow-black/5 border border-white/50">
         <ForgotPasswordForm />
       </div>
     </div>

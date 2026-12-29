@@ -91,17 +91,17 @@ export function UserTable({ filters, onEdit, onRemove }: UserTableProps) {
                     <span className="text-xs font-medium text-secondary-light">{user.lastActive || '-'}</span>
                   </td>
                   <td className="py-4 px-4 text-right">
-                    <div className="flex items-center justify-end space-x-3">
+                    <div className="flex items-center justify-end space-x-1 xl:space-x-3">
                       <button 
                         onClick={() => onEdit?.(user.id || String(user.user_id))}
-                        className="text-secondary-light hover:text-secondary-dark transition-colors" 
+                        className="text-secondary-light hover:text-secondary-dark transition-colors min-w-[44px] min-h-[44px] xl:min-w-0 xl:min-h-0 flex items-center justify-center" 
                         title="Edit User"
                       >
                         <Edit className="w-4 h-4" />
                       </button>
                       <button 
                         onClick={() => onRemove?.(user.id || String(user.user_id))}
-                        className="text-[#DC2626]/70 hover:text-[#DC2626] transition-colors" 
+                        className="text-[#DC2626]/70 hover:text-[#DC2626] transition-colors min-w-[44px] min-h-[44px] xl:min-w-0 xl:min-h-0 flex items-center justify-center" 
                         title="Remove User"
                       >
                         <UserMinus className="w-4 h-4" />
@@ -117,15 +117,15 @@ export function UserTable({ filters, onEdit, onRemove }: UserTableProps) {
 
       {/* Pagination Footer */}
       {total > 0 && (
-        <div className="mt-8 flex flex-col md:flex-row items-center justify-between text-xs text-secondary-light">
-          <p className="font-medium mb-4 md:mb-0">
+        <div className="mt-8 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-secondary-light">
+          <p className="font-medium md:mb-0">
             Showing {(page - 1) * limit + 1} to {Math.min(page * limit, total)} of {total} users
           </p>
-          <div className="flex items-center space-x-1">
+          <div className="flex flex-wrap items-center justify-center gap-1">
             <button 
               onClick={() => setPage(p => Math.max(1, p - 1))}
               disabled={page === 1}
-              className="w-7 h-7 flex items-center justify-center rounded hover:bg-neutral-border transition-colors disabled:opacity-50"
+              className="w-11 h-11 xl:w-7 xl:h-7 flex items-center justify-center rounded hover:bg-neutral-border transition-colors disabled:opacity-50"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -135,7 +135,7 @@ export function UserTable({ filters, onEdit, onRemove }: UserTableProps) {
                 key={p}
                 onClick={() => setPage(p)}
                 className={cn(
-                  "w-7 h-7 flex items-center justify-center rounded font-bold transition-colors",
+                  "w-11 h-11 xl:w-7 xl:h-7 flex items-center justify-center rounded font-bold transition-colors",
                   page === p 
                     ? "bg-primary-dark text-white" 
                     : "text-secondary-dark hover:bg-neutral-border"
@@ -148,7 +148,7 @@ export function UserTable({ filters, onEdit, onRemove }: UserTableProps) {
             <button 
               onClick={() => setPage(p => Math.min(totalPages, p + 1))}
               disabled={page === totalPages}
-              className="w-7 h-7 flex items-center justify-center rounded hover:bg-neutral-border transition-colors disabled:opacity-50"
+              className="w-11 h-11 xl:w-7 xl:h-7 flex items-center justify-center rounded hover:bg-neutral-border transition-colors disabled:opacity-50"
             >
               <ChevronRight className="w-4 h-4" />
             </button>

@@ -58,7 +58,7 @@ export function AddUserModal({ isOpen, onClose }: AddUserModalProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-sm p-4">
       <div 
-        className="bg-white shadow-2xl w-full max-w-[600px] flex flex-col p-10 relative animate-in fade-in zoom-in-95 duration-200"
+        className="bg-white shadow-2xl w-full max-w-[600px] max-h-[90vh] overflow-y-auto flex flex-col p-5 sm:p-8 xl:p-10 relative animate-in fade-in zoom-in-95 duration-200"
         style={{ borderRadius: '24px' }}
         role="dialog"
         aria-modal="true"
@@ -67,14 +67,14 @@ export function AddUserModal({ isOpen, onClose }: AddUserModalProps) {
         <div className="absolute bottom-0 left-0 h-1 bg-[#86EFAC] w-[40%] rounded-bl-3xl"></div>
         <div className="absolute bottom-0 left-[40%] h-1 bg-[#E2E8F0] w-[60%] rounded-br-3xl"></div>
 
-        <div className="flex justify-between items-start mb-8">
-          <div>
-            <h2 className="font-heading text-3xl font-bold text-secondary-dark mb-2">Add New User</h2>
+        <div className="flex justify-between items-start gap-3 mb-6 xl:mb-8">
+          <div className="min-w-0">
+            <h2 className="font-heading text-2xl xl:text-3xl font-bold text-secondary-dark mb-1 xl:mb-2">Add New User</h2>
             <p className="text-secondary-light text-sm">Provision access to the Digital Arboretum ecosystem.</p>
           </div>
           <button 
             onClick={onClose}
-            className="text-secondary-dark hover:text-primary transition-colors p-1"
+            className="text-secondary-dark hover:text-primary transition-colors p-1 min-w-[44px] min-h-[44px] xl:min-w-0 xl:min-h-0 flex items-center justify-center shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -87,8 +87,8 @@ export function AddUserModal({ isOpen, onClose }: AddUserModalProps) {
         )}
 
         {/* Form Inputs */}
-        <div className="space-y-6 mb-8">
-          <div className="grid grid-cols-2 gap-6">
+        <div className="space-y-4 xl:space-y-6 mb-6 xl:mb-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 xl:gap-6">
             <div className="space-y-2">
               <label className="text-[11px] font-bold text-secondary-dark uppercase tracking-widest flex items-center gap-2">
                 <UserIcon size={12} /> Full Name
@@ -113,7 +113,7 @@ export function AddUserModal({ isOpen, onClose }: AddUserModalProps) {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 xl:gap-6">
             <div className="space-y-2">
               <label className="text-[11px] font-bold text-secondary-dark uppercase tracking-widest">Username</label>
               <input 
@@ -139,7 +139,7 @@ export function AddUserModal({ isOpen, onClose }: AddUserModalProps) {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary-light hover:text-secondary-dark transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary-light hover:text-secondary-dark transition-colors before:content-[''] before:absolute before:-inset-3 xl:before:hidden"
                 >
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
@@ -149,9 +149,9 @@ export function AddUserModal({ isOpen, onClose }: AddUserModalProps) {
         </div>
 
         {/* Assign Role */}
-        <div className="mb-12">
+        <div className="mb-8 xl:mb-12">
           <label className="text-[11px] font-bold text-secondary-dark uppercase tracking-widest block mb-4">Assign Role</label>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Admin */}
             <div 
               onClick={() => setRole(UserRole.ADMIN)}
@@ -185,18 +185,18 @@ export function AddUserModal({ isOpen, onClose }: AddUserModalProps) {
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end space-x-6 pb-2">
+        <div className="flex flex-wrap items-center justify-end gap-4 xl:gap-6 pb-2">
           <button 
             onClick={onClose} 
             disabled={loading}
-            className="text-sm font-bold text-secondary-dark hover:text-primary transition-colors disabled:opacity-50"
+            className="text-sm font-bold text-secondary-dark hover:text-primary transition-colors disabled:opacity-50 min-h-[44px] xl:min-h-0"
           >
             Cancel
           </button>
           <Button 
             onClick={handleSubmit}
             disabled={loading || !name || !email || !password}
-            className="bg-primary-dark hover:bg-primary text-white py-3 px-8 rounded-lg text-sm font-semibold transition-colors shadow-sm disabled:opacity-50"
+            className="bg-primary-dark hover:bg-primary text-white py-3 px-8 min-h-[44px] xl:min-h-0 rounded-lg text-sm font-semibold transition-colors shadow-sm disabled:opacity-50"
           >
             {loading ? "Adding..." : "Add User"}
           </Button>

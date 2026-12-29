@@ -108,8 +108,8 @@ export default function RoomAvailability() {
         cancelText="Cancel"
       />
 
-      <footer className="mt-8 pt-4 border-t border-neutral-border flex items-center justify-between text-xs font-semibold text-secondary pb-4">
-        <div className="flex items-center gap-6">
+      <footer className="mt-8 pt-4 border-t border-neutral-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-6 text-xs font-semibold text-secondary pb-4">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
           <div className="flex items-center">
             <span className="w-2 h-2 rounded-full bg-primary mr-2"></span>
             Live System Sync Active
@@ -120,7 +120,7 @@ export default function RoomAvailability() {
           </div>
         </div>
         
-        <div className="flex items-center gap-6">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
           <a href="#" className="hover:text-primary transition-colors">Privacy Policy</a>
           <a href="#" className="flex items-center hover:text-primary transition-colors">
             <span className="mr-1">🛡</span> System Support

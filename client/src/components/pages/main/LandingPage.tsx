@@ -8,13 +8,13 @@ export default function LandingPage() {
   return (
     <div className="w-full bg-neutral font-body text-secondary-dark">
       {/* Hero Section */}
-      <section className="relative px-8 py-20 lg:py-32 max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-12">
-        <div className="lg:w-1/2 space-y-8">
+      <section className="relative px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-32 max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-10 lg:gap-12">
+        <div className="lg:w-1/2 space-y-6 lg:space-y-8 min-w-0">
           <div className="inline-flex items-center space-x-2 bg-primary-light/10 text-primary-dark px-3 py-1 rounded-full text-sm font-semibold border border-primary-light/20">
             <span className="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
             <span>Latest Automation System</span>
           </div>
-          <h1 className="font-heading text-5xl lg:text-6xl font-bold leading-tight">
+          <h1 className="font-heading text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-bold leading-tight">
             Automated Space Monitoring & <span className="text-primary">Campus Energy Efficiency</span> System
           </h1>
           <p className="text-secondary-light text-lg max-w-lg leading-relaxed">
@@ -31,7 +31,7 @@ export default function LandingPage() {
             </Button>
           </div>
           
-          <div className="grid grid-cols-3 gap-6 pt-8 border-t border-neutral-border">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 pt-8 border-t border-neutral-border">
             <div>
               <p className="font-heading text-2xl font-bold text-primary-dark">20+</p>
               <p className="text-sm text-secondary-light">Connected Rooms</p>
@@ -55,8 +55,8 @@ export default function LandingPage() {
       </section>
 
       {/* Features Section */}
-      <section id="fitur" className="py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-8 text-center">
+      <section id="fitur" className="py-14 sm:py-20 xl:py-24 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="font-heading text-3xl md:text-4xl font-bold mb-4">Key Features</h2>
           <p className="text-secondary-light max-w-2xl mx-auto mb-16">
             Innovative technology designed to optimize operations and create a modern campus environment.
@@ -103,9 +103,9 @@ export default function LandingPage() {
       </section>
 
       {/* How It Works Section */}
-      <section id="carakerja" className="py-24 bg-neutral">
-        <div className="max-w-7xl mx-auto px-8 flex flex-col lg:flex-row items-center gap-16">
-          <div className="lg:w-1/2 rounded-3xl overflow-hidden shadow-lg bg-black aspect-square flex items-center justify-center relative">
+      <section id="carakerja" className="py-14 sm:py-20 xl:py-24 bg-neutral">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center gap-10 lg:gap-16">
+          <div className="w-full lg:w-1/2 rounded-3xl overflow-hidden shadow-lg bg-black aspect-video lg:aspect-square flex items-center justify-center relative">
             {/* IOT Graphic placeholder */}
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#1B4D1E] via-black to-black opacity-60"></div>
             <div className="z-10 text-center">
@@ -153,8 +153,8 @@ export default function LandingPage() {
       </section>
 
       {/* Technology Section */}
-      <section className="py-20 px-8">
-        <div className="max-w-7xl mx-auto bg-primary-dark rounded-3xl overflow-hidden shadow-xl flex flex-col md:flex-row items-center p-12 gap-12">
+      <section className="py-12 sm:py-16 xl:py-20 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto bg-primary-dark rounded-3xl overflow-hidden shadow-xl flex flex-col md:flex-row items-center p-6 sm:p-10 xl:p-12 gap-8 xl:gap-12">
           <div className="md:w-1/2 space-y-6 text-white">
             <h2 className="font-heading text-3xl font-bold">Cutting-Edge Technology</h2>
             <p className="text-primary-light text-sm leading-relaxed max-w-md">
@@ -176,7 +176,7 @@ export default function LandingPage() {
             </ul>
           </div>
 
-          <div className="md:w-1/2 grid grid-cols-2 gap-4 w-full">
+          <div className="md:w-1/2 grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
             <div className="bg-white/10 rounded-xl p-6 text-center border border-white/5 backdrop-blur-sm">
               <h4 className="text-3xl font-bold font-heading text-white">99.9%</h4>
               <p className="text-primary-light text-xs mt-1">Uptime</p>
@@ -198,14 +198,14 @@ export default function LandingPage() {
       </section>
 
       {/* Team Section */}
-      <section id="tim" className="py-24 bg-neutral">
-        <div className="max-w-7xl mx-auto px-8 text-center">
+      <section id="tim" className="py-14 sm:py-20 xl:py-24 bg-neutral">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="font-heading text-3xl font-bold mb-4">Development Team</h2>
-          <p className="text-secondary-light max-w-2xl mx-auto mb-16">
+          <p className="text-secondary-light max-w-2xl mx-auto mb-10 sm:mb-16">
             The experts behind our innovation, combining electrical engineering and software engineering expertise.
           </p>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
             {[
               { name: "Aria Setiawan", role: "Software Architect", img: "https://i.pravatar.cc/150?u=a042581f4e29026024d" },
               { name: "Siti Rahma", role: "Hardware Engineer", img: "https://i.pravatar.cc/150?u=a042581f4e29026704d" },
@@ -225,8 +225,8 @@ export default function LandingPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-20 bg-white">
-        <div className="max-w-3xl mx-auto px-8 text-center">
+      <section className="py-14 sm:py-20 bg-white">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="font-heading text-3xl font-bold mb-4">Ready to Maximize Efficiency?</h2>
           <p className="text-secondary-light mb-8">
             Contact our team for a free consultation on implementing Eco-Light across your campus.
@@ -244,8 +244,8 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-neutral-border bg-white pt-16 pb-8">
-        <div className="max-w-7xl mx-auto px-8 grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+      <footer className="border-t border-neutral-border bg-white pt-12 sm:pt-16 pb-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-8 sm:gap-12 mb-10 sm:mb-12">
           <div className="md:col-span-2 space-y-4">
             <div className="flex items-center space-x-2">
               <LeafIcon className="w-8 h-8 text-primary" />
@@ -272,7 +272,7 @@ export default function LandingPage() {
             </ul>
           </div>
         </div>
-        <div className="max-w-7xl mx-auto px-8 pt-8 border-t border-neutral-border flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-secondary-light">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 border-t border-neutral-border flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-secondary-light">
           <p>&copy; 2026 Eco-Light & Space Optimizer. All Rights Reserved.</p>
           <div className="flex items-center space-x-4">
             <a href="#" className="hover:text-primary">Privacy Policy</a>

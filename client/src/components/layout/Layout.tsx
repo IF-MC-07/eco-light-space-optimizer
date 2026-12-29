@@ -1,11 +1,39 @@
 "use client";
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { Sidebar } from './Sidebar';
 import { Navbar } from './Navbar';
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || '';
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+  // Close mobile drawer automatically on route change
+  useEffect(() => {
+    setIsSidebarOpen(false);
+  }, [pathname]);
+
+  // Close drawer on Escape key
+  useEffect(() => {
+    if (!isSidebarOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsSidebarOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isSidebarOpen]);
+
+  // Lock body scroll while mobile drawer is open
+  useEffect(() => {
+    if (!isSidebarOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isSidebarOpen]);
 
   // Public routes that don't need the admin sidebar
   const isPublicRoute = 
@@ -77,10 +105,15 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen bg-[#F8FAFC]">
-      <Sidebar />
-      <div className="flex-1 ml-64 flex flex-col pt-0">
-        <Navbar title={title} searchPlaceholder={searchPlaceholder} variant="admin" />
-        <main className="flex-1 p-8 overflow-auto h-[calc(100vh-80px)]">
+      <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
+      <div className="flex-1 min-w-0 lg:ml-64 flex flex-col pt-0">
+        <Navbar
+          title={title}
+          searchPlaceholder={searchPlaceholder}
+          variant="admin"
+          onMenuClick={() => setIsSidebarOpen(true)}
+        />
+        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 lg:overflow-auto lg:h-[calc(100vh-80px)]">
           {children}
         </main>
       </div>

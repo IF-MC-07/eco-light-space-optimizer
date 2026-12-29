@@ -100,26 +100,26 @@ export function EditRoomModal({ isOpen, onClose, room }: EditRoomModalProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-sm p-4">
       <div 
-        className="bg-white rounded-3xl shadow-2xl w-full max-w-[480px] overflow-hidden flex flex-col relative animate-in fade-in zoom-in-95 duration-200"
+        className="bg-white rounded-3xl shadow-2xl w-full max-w-[480px] max-h-[90vh] overflow-y-auto flex flex-col relative animate-in fade-in zoom-in-95 duration-200"
         role="dialog"
         aria-modal="true"
       >
         {/* Header */}
-        <div className="p-8 pb-4">
-          <div className="flex justify-between items-start mb-6">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-primary-dark rounded-2xl flex items-center justify-center text-white shadow-md">
-                <DoorOpen className="w-6 h-6" />
+        <div className="p-5 sm:p-8 pb-4">
+          <div className="flex justify-between items-start gap-3 mb-6">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-11 h-11 sm:w-12 sm:h-12 bg-primary-dark rounded-2xl flex items-center justify-center text-white shadow-md shrink-0">
+                <DoorOpen className="w-5 h-5 sm:w-6 sm:h-6" />
               </div>
-              <div>
-                <h2 className="text-2xl font-heading font-bold text-secondary-dark tracking-tight">Edit Room</h2>
+              <div className="min-w-0">
+                <h2 className="text-xl sm:text-2xl font-heading font-bold text-secondary-dark tracking-tight">Edit Room</h2>
                 <p className="text-secondary-light text-sm">Update room configuration & status</p>
               </div>
             </div>
             <button 
               type="button"
               onClick={onClose}
-              className="w-10 h-10 rounded-xl bg-[#F1F5F9] flex items-center justify-center text-secondary-dark hover:bg-[#E2E8F0] transition-all"
+              className="w-11 h-11 xl:w-10 xl:h-10 rounded-xl bg-[#F1F5F9] flex items-center justify-center text-secondary-dark hover:bg-[#E2E8F0] transition-all shrink-0"
             >
               <X className="w-5 h-5" />
             </button>
@@ -132,14 +132,14 @@ export function EditRoomModal({ isOpen, onClose, room }: EditRoomModalProps) {
                 <Activity className="w-3 h-3" />
                 Room Status
               </label>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 {[RoomStatus.ACTIVE, RoomStatus.INACTIVE, RoomStatus.MAINTENANCE].map((s) => (
                   <button
                     key={s}
                     type="button"
                     onClick={() => setStatus(s)}
                     className={cn(
-                      "flex-1 py-2.5 rounded-xl text-xs font-bold transition-all border",
+                      "flex-1 py-2.5 px-2 min-h-[44px] xl:min-h-0 rounded-xl text-xs font-bold transition-all border",
                       status === s 
                         ? "bg-primary-dark text-white border-primary-dark shadow-md" 
                         : "bg-[#F8FAFC] text-secondary border-transparent hover:bg-[#F1F5F9]"
@@ -184,7 +184,7 @@ export function EditRoomModal({ isOpen, onClose, room }: EditRoomModalProps) {
             </div>
 
             {/* Building & Floor */}
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <label className="text-[11px] font-bold text-secondary-dark uppercase tracking-widest flex items-center gap-2">
                   <Building2 className="w-3 h-3" />
@@ -260,7 +260,7 @@ export function EditRoomModal({ isOpen, onClose, room }: EditRoomModalProps) {
               <button 
                 type="button"
                 onClick={onClose}
-                className="text-sm font-bold text-secondary hover:text-secondary-dark transition-colors py-2"
+                className="text-sm font-bold text-secondary hover:text-secondary-dark transition-colors py-2 min-h-[44px] xl:min-h-0"
               >
                 Cancel
               </button>

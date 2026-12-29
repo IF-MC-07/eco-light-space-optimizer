@@ -315,7 +315,12 @@ class DslbEngine:
         while not self._stop_event.is_set():
             start_time = time.monotonic()
             try:
-                run_cycle(self.repo, self.store, self.state, self.cfg, start_time)
+                cycle_ctx = getattr(self.repo, "cycle_connection", None)
+                if cycle_ctx is not None:
+                    with cycle_ctx():
+                        run_cycle(self.repo, self.store, self.state, self.cfg, start_time)
+                else:
+                    run_cycle(self.repo, self.store, self.state, self.cfg, start_time)
 
                 duration = time.monotonic() - start_time
                 if duration > self.cfg.cycle_seconds:
@@ -323,7 +328,7 @@ class DslbEngine:
                         f"⚠️ DSLB cycle exceeded interval: {duration:.2f}s > {self.cfg.cycle_seconds}s"
                     )
                 else:
-                    logger.debug(f"DSLB cycle completed in {duration:.3f}s")
+                    logger.info(f"DSLB cycle completed in {duration:.3f}s")
 
                 backoff = float(self.cfg.cycle_seconds)
                 failure_count = 0

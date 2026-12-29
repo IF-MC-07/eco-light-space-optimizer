@@ -31,11 +31,11 @@ export function OccupancyCard({ room, onClick }: OccupancyCardProps) {
       onClick={onClick}
       className="bg-white rounded-xl shadow-sm border border-neutral-border/50 hover:shadow-md transition-shadow cursor-pointer relative flex flex-col text-left w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2"
     >
-      <div className="p-5 flex flex-col h-full">
+      <div className="p-5 flex flex-col h-full w-full">
         {/* Baris 1: Nama ruangan, badge Simulasi, badge status */}
         <div className="flex justify-between items-start gap-2 mb-1.5">
-          <div className="flex items-center gap-2 flex-wrap min-w-0">
-            <h3 className="text-base font-heading font-bold text-black truncate">{room.room_name}</h3>
+          <div className="flex items-center gap-2 flex-wrap min-w-0 flex-1">
+            <h3 className="text-base font-heading font-bold text-black break-words leading-snug">{room.room_name}</h3>
             {room.is_simulated && (
               <Badge
                 variant="outline"

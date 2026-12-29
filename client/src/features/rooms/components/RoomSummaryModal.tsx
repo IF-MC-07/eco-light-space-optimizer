@@ -135,7 +135,7 @@ export function RoomSummaryModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-6 pt-6 pb-4 shrink-0">
+        <div className="px-4 sm:px-6 pt-5 sm:pt-6 pb-4 shrink-0">
           <div className="flex justify-between items-start gap-3">
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
@@ -159,7 +159,7 @@ export function RoomSummaryModal({
             <button
               type="button"
               onClick={onClose}
-              className="w-8 h-8 rounded-lg bg-[#F1F5F9] flex items-center justify-center text-secondary-dark hover:bg-[#E2E8F0] transition-all shrink-0"
+              className="w-11 h-11 xl:w-8 xl:h-8 rounded-lg bg-[#F1F5F9] flex items-center justify-center text-secondary-dark hover:bg-[#E2E8F0] transition-all shrink-0"
               aria-label="Close"
             >
               <X size={16} />
@@ -168,9 +168,9 @@ export function RoomSummaryModal({
         </div>
 
         {/* Scrollable body */}
-        <div className="overflow-y-auto flex-1 px-6 pb-2">
+        <div className="overflow-y-auto flex-1 px-4 sm:px-6 pb-2">
           {/* Dua tile */}
-          <div className="grid grid-cols-2 gap-3 mb-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
             {/* Tile Okupansi */}
             <div className="bg-[#F8FAFC] rounded-xl p-4 border border-neutral-border">
               <div className="flex items-center gap-1.5 mb-2">
@@ -267,13 +267,13 @@ export function RoomSummaryModal({
 
         {/* Footer: aksi admin (hanya dirender bila ada aksi yang tampil) */}
         {isAdmin && !room.is_simulated && (
-          <div className="px-6 pb-5 pt-3 shrink-0 border-t border-neutral-border/50 space-y-2">
+          <div className="px-4 sm:px-6 pb-5 pt-3 shrink-0 border-t border-neutral-border/50 space-y-2">
             <Button
               onClick={() => {
                 onClose();
                 router.push(`/rooms/${room.room_id}`);
               }}
-              className="w-full bg-primary-dark hover:bg-primary text-white py-3 rounded-xl flex items-center justify-center gap-2 text-sm font-semibold transition-colors shadow-sm"
+              className="w-full min-h-[44px] xl:min-h-0 bg-primary-dark hover:bg-primary text-white py-3 rounded-xl flex items-center justify-center gap-2 text-sm font-semibold transition-colors shadow-sm"
             >
               <span>Go to Room Management</span>
               <ArrowRight size={16} />
@@ -285,7 +285,7 @@ export function RoomSummaryModal({
                   onDeleteRoom({ room_id: room.room_id, room_name: room.room_name });
                   onClose();
                 }}
-                className="w-full py-2.5 rounded-xl text-xs font-semibold text-tertiary hover:bg-tertiary/10 transition-colors flex items-center justify-center gap-1.5"
+                className="w-full min-h-[44px] xl:min-h-0 py-2.5 rounded-xl text-xs font-semibold text-tertiary hover:bg-tertiary/10 transition-colors flex items-center justify-center gap-1.5"
               >
                 <Trash2 size={13} />
                 Delete room
@@ -350,7 +350,7 @@ function RecommendationItem({
       <button
         type="button"
         onClick={onView}
-        className="mt-0.5 self-end text-[11px] font-semibold text-primary hover:underline flex items-center gap-0.5"
+        className="mt-0.5 self-end min-h-[44px] xl:min-h-0 px-2 xl:px-0 text-[11px] font-semibold text-primary hover:underline flex items-center gap-0.5"
       >
         Lihat
         <ArrowRight size={11} />

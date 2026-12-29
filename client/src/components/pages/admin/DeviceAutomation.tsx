@@ -84,14 +84,14 @@ export default function DeviceAutomation() {
         </div>
 
         {/* Main Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 xl:gap-8">
 
           {/* Left Column (Active Rules & Recommended) */}
-          <div className="lg:col-span-2 space-y-8">
+          <div className="xl:col-span-2 space-y-8 min-w-0">
 
             {/* Active Rules List */}
             <div className="space-y-4">
-              <div className="flex items-end justify-between mb-2">
+              <div className="flex flex-wrap items-end justify-between gap-2 mb-2">
                 <h2 className="text-xl font-heading font-bold text-neutral-900">Active Rules</h2>
                 <div className="flex items-center gap-2 text-xs font-bold text-secondary-dark cursor-pointer">
                   <span className="text-secondary">SORT BY:</span> Most Frequent <ChevronDown size={14} />
@@ -99,12 +99,12 @@ export default function DeviceAutomation() {
               </div>
 
               {/* Rule Item 1 */}
-              <Card className="p-5 flex items-center shadow-sm">
-                <div className="w-12 h-12 rounded-lg bg-neutral flex items-center justify-center text-secondary-dark mr-4 border border-neutral-border/50 shadow-sm flex-shrink-0">
+              <Card className="p-4 sm:p-5 flex items-center gap-3 sm:gap-4 shadow-sm">
+                <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-lg bg-neutral flex items-center justify-center text-secondary-dark border border-neutral-border/50 shadow-sm flex-shrink-0">
                   <Sun size={20} />
                 </div>
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-1">
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
                     <h4 className="font-bold text-neutral-900 leading-none">Morning Ambience</h4>
                     <span className="bg-[#E8F5E9] text-primary text-[9px] font-bold px-2 py-0.5 rounded-sm uppercase tracking-wider">Active</span>
                   </div>
@@ -112,19 +112,19 @@ export default function DeviceAutomation() {
                     Trigger: 07:00 AM daily • Action: Gradient lights to 40%
                   </p>
                 </div>
-                <div className="flex items-center gap-4 flex-shrink-0">
+                <div className="flex items-center gap-3 sm:gap-4 flex-shrink-0">
                   <Toggle checked={true} />
                   <Edit2 size={16} className="text-secondary-dark cursor-pointer hover:text-primary transition-colors" />
                 </div>
               </Card>
 
               {/* Rule Item 2 */}
-              <Card className="p-5 flex items-center shadow-sm">
-                <div className="w-12 h-12 rounded-lg bg-neutral flex items-center justify-center text-secondary-dark mr-4 border border-neutral-border/50 shadow-sm flex-shrink-0">
+              <Card className="p-4 sm:p-5 flex items-center gap-3 sm:gap-4 shadow-sm">
+                <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-lg bg-neutral flex items-center justify-center text-secondary-dark border border-neutral-border/50 shadow-sm flex-shrink-0">
                   <Focus size={20} />
                 </div>
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-1">
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
                     <h4 className="font-bold text-neutral-900 leading-none">Hallway Auto-Off</h4>
                     <span className="bg-[#E8F5E9] text-primary text-[9px] font-bold px-2 py-0.5 rounded-sm uppercase tracking-wider">Active</span>
                   </div>
@@ -132,19 +132,19 @@ export default function DeviceAutomation() {
                     Trigger: No motion for 5 mins • Action: Power off Hallway AC
                   </p>
                 </div>
-                <div className="flex items-center gap-4 flex-shrink-0">
+                <div className="flex items-center gap-3 sm:gap-4 flex-shrink-0">
                   <Toggle checked={true} />
                   <Edit2 size={16} className="text-secondary-dark cursor-pointer hover:text-primary transition-colors" />
                 </div>
               </Card>
 
               {/* Rule Item 3 */}
-              <Card className="p-5 flex items-center shadow-sm">
-                <div className="w-12 h-12 rounded-lg bg-neutral flex items-center justify-center text-secondary-dark mr-4 border border-neutral-border/50 shadow-sm flex-shrink-0">
+              <Card className="p-4 sm:p-5 flex items-center gap-3 sm:gap-4 shadow-sm">
+                <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-lg bg-neutral flex items-center justify-center text-secondary-dark border border-neutral-border/50 shadow-sm flex-shrink-0">
                   <Thermometer size={20} />
                 </div>
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-1">
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
                     <h4 className="font-bold text-neutral-900 leading-none">Peak Hour Saver</h4>
                     <span className="bg-red-50 text-tertiary text-[9px] font-bold px-2 py-0.5 rounded-sm uppercase tracking-wider">Paused</span>
                   </div>
@@ -152,7 +152,7 @@ export default function DeviceAutomation() {
                     Trigger: Energy cost &gt; $0.15/kWh • Action: Set AC to 26°C
                   </p>
                 </div>
-                <div className="flex items-center gap-4 flex-shrink-0">
+                <div className="flex items-center gap-3 sm:gap-4 flex-shrink-0">
                   <Toggle checked={false} />
                   <Edit2 size={16} className="text-secondary-dark cursor-pointer hover:text-primary transition-colors" />
                 </div>

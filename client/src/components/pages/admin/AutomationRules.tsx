@@ -57,13 +57,13 @@ export default function AutomationRules() {
     <div className="flex flex-col space-y-8 w-full max-w-6xl mx-auto pb-10 mt-5">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-2">
         <div>
-          <h1 className="text-3xl font-heading font-extrabold text-black tracking-tight">Automation Schedules</h1>
+          <h1 className="text-2xl sm:text-3xl font-heading font-extrabold text-black tracking-tight">Automation Schedules</h1>
           <p className="text-sm text-secondary font-medium mt-1">Manage and optimize smart room schedules.</p>
         </div>
         <div className="flex items-center gap-3">
           <button
             onClick={() => setIsDeleteAllAlertOpen(true)}
-            className="flex items-center gap-2 rounded-2xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-sm font-semibold text-[#B91C1C] transition-colors hover:bg-[#FEE2E2]"
+            className="flex items-center gap-2 rounded-2xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 min-h-[44px] xl:min-h-0 text-sm font-semibold text-[#B91C1C] transition-colors hover:bg-[#FEE2E2]"
           >
             <Trash2 size={16} />
             Delete All
@@ -71,19 +71,19 @@ export default function AutomationRules() {
         </div>
       </div>
 
-      <div className="grid grid-cols-4 gap-6 items-stretch">
-        <div className="col-span-3">
+      <div className="grid grid-cols-1 xl:grid-cols-4 gap-4 sm:gap-6 items-stretch">
+        <div className="xl:col-span-3">
           <AutomationStats schedules={schedules} />
         </div>
         <div className="flex flex-col justify-end pb-0.5">
           <Button 
             onClick={handleAddNew}
-            className="w-full h-full min-h-[180px] bg-primary-dark hover:bg-primary text-white font-bold rounded-[32px] shadow-lg flex flex-col items-center justify-center gap-4 transition-all hover:scale-[1.02] active:scale-[0.98] border-none group relative overflow-hidden"
+            className="w-full h-full min-h-[120px] xl:min-h-[180px] bg-primary-dark hover:bg-primary text-white font-bold rounded-[32px] shadow-lg flex flex-col items-center justify-center gap-3 xl:gap-4 transition-all hover:scale-[1.02] active:scale-[0.98] border-none group relative overflow-hidden"
           >
             <div className="absolute -right-4 -top-4 opacity-10 group-hover:opacity-20 transition-opacity">
               <Plus size={120} />
             </div>
-            <div className="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center group-hover:bg-white/30 transition-all group-hover:rotate-90 duration-500 shadow-inner">
+            <div className="w-12 h-12 xl:w-14 xl:h-14 rounded-2xl bg-white/20 flex items-center justify-center group-hover:bg-white/30 transition-all group-hover:rotate-90 duration-500 shadow-inner">
               <Plus size={32} />
             </div>
             <div className="flex flex-col items-center">
@@ -94,8 +94,8 @@ export default function AutomationRules() {
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-8">
-        <div className="col-span-2 flex flex-col space-y-8">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 xl:gap-8">
+        <div className="xl:col-span-2 flex flex-col space-y-6 xl:space-y-8 min-w-0">
           <ActiveRulesList 
             schedules={schedules}
             onEdit={(rule) => {
@@ -107,7 +107,7 @@ export default function AutomationRules() {
           <InlineCalendar />
         </div>
 
-        <div className="col-span-1 flex flex-col space-y-6">
+        <div className="xl:col-span-1 flex flex-col space-y-6 min-w-0">
           <WeeklySchedule onViewFullCalendar={() => setIsCalendarOpen(true)} />
           <EfficiencyVitality />
         </div>

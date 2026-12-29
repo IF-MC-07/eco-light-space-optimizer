@@ -17,8 +17,8 @@ export function EnergyTrendsChart() {
   }, [source]);
 
   return (
-    <Card className="min-h-[400px] flex flex-col bg-[#F5F7F5] border-transparent">
-      <CardHeader className="pb-2 flex flex-row items-center justify-between">
+    <Card className="min-h-[320px] xl:min-h-[400px] flex flex-col bg-[#F5F7F5] border-transparent">
+      <CardHeader className="pb-2 flex flex-row flex-wrap items-center justify-between gap-2">
         <div>
           <CardTitle className="text-xl text-black font-heading font-bold">Energy Usage Trends</CardTitle>
           <p className="text-sm text-secondary mt-1 font-medium">Daily consumption across all zones</p>
@@ -40,7 +40,7 @@ export function EnergyTrendsChart() {
             description="No energy consumption readings recorded for today."
           />
         ) : (
-          <div className="h-[280px] w-full">
+          <div className="h-[220px] sm:h-[260px] xl:h-[280px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={chartData} margin={{ top: 10, right: 0, left: 0, bottom: 0 }}>
                 <defs>
