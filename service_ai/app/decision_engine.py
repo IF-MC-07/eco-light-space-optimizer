@@ -139,42 +139,56 @@ class DecisionEngine:
                     for z in active_room_zones
                 )
 
-                        zone.setdefault("pending_on", False)
-                        zone.setdefault("pending_off", False)
-                        zone["last_count"] = count
+                for zone in active_room_zones:
+                    z_id = zone["zone_id"]
+                    z_name = zone["zone_name"]
+                    count = occupancy_counts.get(z_name, 0)
 
-                        relay_ch = zone.get("relay_channel")
-                        is_overridden = (
-                            relay_ch is not None
-                            and (str(room_id), int(relay_ch)) in self._manual_overrides
-                        )
+                    zone.setdefault("pending_on", False)
+                    zone.setdefault("pending_off", False)
+                    zone["last_count"] = count
 
-                        logger.debug(
-                            f"[STATE] Zone {z_name} | Count: {count} | Status: {zone['current_status']} | "
-                            f"Override: {is_overridden}"
-                        )
+                    relay_ch = zone.get("relay_channel")
+                    is_overridden = (
+                        relay_ch is not None
+                        and (str(room_id), int(relay_ch)) in self._manual_overrides
+                    )
 
-                    logger.debug(f"[STATE] Zone {z_name} | Count: {count} | Status: {zone['current_status']}")
+                    logger.debug(
+                        f"[STATE] Zone {z_name} | Count: {count} | Status: {zone['current_status']} | "
+                        f"Override: {is_overridden}"
+                    )
 
                     if count > 0:
                         zone["empty_since"] = None
                         zone["pending_off"] = False
 
-                                if is_overridden:
-                                    logger.debug(f"[OVERRIDE] Skipping auto ON for Zone {z_name} (Relay {relay_ch})")
+                        if zone["current_status"] == "OFF":
+                            if zone["occupied_since"] is None:
+                                zone["occupied_since"] = now
+                                zone["pending_on"] = True
+                                logger.debug(f"[OCCUPIED] Zone {z_name} mulai terdeteksi")
+
+                            if is_overridden:
+                                logger.debug(f"[OVERRIDE] Skipping auto ON for Zone {z_name} (Relay {relay_ch})")
+                                continue
+
+                            elapsed = now - zone["occupied_since"]
+
+                            if elapsed >= self.delay_on_light:
+                                cur.execute("SELECT relay_channel FROM light_controls WHERE zone_id = %s LIMIT 1", (z_id,))
+                                relay_row = cur.fetchone()
+                                relay_channel = relay_row[0] if relay_row and relay_row[0] is not None else 1
+                                zone["relay_channel"] = int(relay_channel)
+
+                                if (str(room_id), int(relay_channel)) in self._manual_overrides:
+                                    logger.debug(f"[OVERRIDE] Skipping auto ON for Zone {z_name} (Relay {relay_channel})")
                                     continue
 
-                                elapsed = now - zone["occupied_since"]
-
-                                if elapsed >= self.delay_on_light:
-                                    cur.execute("SELECT relay_channel FROM light_controls WHERE zone_id = %s LIMIT 1", (z_id,))
-                                    relay_row = cur.fetchone()
-                                    zone["relay_channel"] = int(relay_channel)
-
-                                    if (str(room_id), int(relay_channel)) in self._manual_overrides:
-                                        logger.debug(f"[OVERRIDE] Skipping auto ON for Zone {z_name} (Relay {relay_channel})")
-                                        continue
-
+                                command_dispatched[0] = True
+                                mqtt_commander.send_light_command(
+                                    room_id=room_id, relay_channel=relay_channel, command="ON",
+                                    zone_id=z_id, zone_name=z_name, source="ai_decision"
                                 )
                                 zone["current_status"] = "ON"
                                 zone["occupied_since"] = None
@@ -184,35 +198,34 @@ class DecisionEngine:
                                 conn.commit()
                                 logger.info(f"🟢 Lampu ON - Zone '{z_name}' (Relay {relay_channel}) setelah terisi {elapsed:.1f}s")
 
-                            # Always track empty_since even during override or while OFF
-                            if zone["empty_since"] is None:
-                                zone["empty_since"] = now
-                                if zone["current_status"] == "ON":
-                                    zone["pending_off"] = True
-                                    logger.debug(f"[EMPTY] Zone {z_name} mulai kosong")
+                    else:
+                        zone["occupied_since"] = None
+                        zone["pending_on"] = False
 
-                            if is_overridden:
-                                logger.debug(f"[OVERRIDE] Skipping auto OFF for Zone {z_name} (Relay {relay_ch})")
-                                continue
-
+                        # Always track empty_since even during override or while OFF
+                        if zone["empty_since"] is None:
+                            zone["empty_since"] = now
                             if zone["current_status"] == "ON":
                                 zone["pending_off"] = True
-                                elapsed = now - zone["empty_since"]
+                                logger.debug(f"[EMPTY] Zone {z_name} mulai kosong")
 
-                                if elapsed >= self.delay_off_seconds:
-                                    cur.execute("SELECT relay_channel FROM light_controls WHERE zone_id = %s LIMIT 1", (z_id,))
-                                    relay_row = cur.fetchone()
-                                    relay_channel = relay_row[0] if relay_row and relay_row[0] is not None else 1
-                                    zone["relay_channel"] = int(relay_channel)
+                        if is_overridden:
+                            logger.debug(f"[OVERRIDE] Skipping auto OFF for Zone {z_name} (Relay {relay_ch})")
+                            continue
 
-                                    if (str(room_id), int(relay_channel)) in self._manual_overrides:
-                                        logger.debug(f"[OVERRIDE] Skipping auto OFF for Zone {z_name} (Relay {relay_channel})")
-                                        continue
+                        if zone["current_status"] == "ON":
+                            zone["pending_off"] = True
+                            elapsed = now - zone["empty_since"]
 
                             if elapsed >= self.delay_off_seconds:
                                 cur.execute("SELECT relay_channel FROM light_controls WHERE zone_id = %s LIMIT 1", (z_id,))
                                 relay_row = cur.fetchone()
                                 relay_channel = relay_row[0] if relay_row and relay_row[0] is not None else 1
+                                zone["relay_channel"] = int(relay_channel)
+
+                                if (str(room_id), int(relay_channel)) in self._manual_overrides:
+                                    logger.debug(f"[OVERRIDE] Skipping auto OFF for Zone {z_name} (Relay {relay_channel})")
+                                    continue
 
                                 command_dispatched[0] = True
                                 mqtt_commander.send_light_command(
