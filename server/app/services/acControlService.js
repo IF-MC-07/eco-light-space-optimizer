@@ -1,6 +1,13 @@
 import db from '../models/index.js';
 import mqttService from './mqttService.js';
 import { isSimulatedRoom } from '../utils/simulationGuard.js';
+import {
+  checkCompressorProtection,
+  recordAcTurnedOff,
+  isAcOnStatus,
+  isAcOffStatus,
+} from '../utils/acCompressorProtection.js';
+import { checkRoomControllerOnline } from '../utils/acControllerOnline.js';
 
 const { AcControl } = db;
 
@@ -26,10 +33,39 @@ export const update = async (id, data) => {
     return control;
   }
   
+  const shouldPublishMqtt =
+    data.ac_status !== undefined || data.temperature_setting !== undefined;
+
+  if (shouldPublishMqtt) {
+    const onlineCheck = await checkRoomControllerOnline(control.room_id);
+    if (!onlineCheck.online) {
+      const err = new Error(onlineCheck.message);
+      err.statusCode = 503;
+      throw err;
+    }
+  }
+  const targetStatus =
+    data.ac_status !== undefined ? data.ac_status : control.ac_status;
+  const willPublishOn = shouldPublishMqtt && isAcOnStatus(targetStatus);
+  const willPublishOff = shouldPublishMqtt && isAcOffStatus(targetStatus);
+
+  if (willPublishOn) {
+    const check = checkCompressorProtection(control.ac_control_id);
+    if (!check.allowed) {
+      const err = new Error(check.message);
+      err.statusCode = 409;
+      throw err;
+    }
+  }
+
   const updated = await control.update(data);
-  
+
+  if (willPublishOff) {
+    recordAcTurnedOff(control.ac_control_id);
+  }
+
   // Publish MQTT if status or temperature changed
-  if (data.ac_status !== undefined || data.temperature_setting !== undefined) {
+  if (shouldPublishMqtt) {
     const topic = `devices/${updated.room_id}/ac`;
     const payload = {
       command: updated.ac_status.toUpperCase(),

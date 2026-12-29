@@ -40,7 +40,7 @@ export const controlLimiter = rateLimit({
 // endpoints (e.g. public health-check) where no user identity exists.
 export const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 200,
+  max: 2000,
   skip: (req) => req.headers['x-bypass-ratelimit'] === 'true',
   keyGenerator: (req, res) => {
     // Use authenticated user ID when available, otherwise fall back to IP.

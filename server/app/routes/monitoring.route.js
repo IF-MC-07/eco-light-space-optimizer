@@ -11,6 +11,7 @@ router.get('/sensor', authenticate, monitoringController.getSensor);
 router.get('/stats', authenticate, requireRole(['admin', 'mahasiswa']), monitoringController.getStats);
 router.get('/devices', authenticate, requireRole(['admin', 'mahasiswa']), monitoringController.getDevices);
 router.put('/devices/:id', authenticate, requireRole(['admin']), monitoringController.updateDevice);
+router.post('/devices/:id/release-override', authenticate, requireRole(['admin']), monitoringController.releaseDeviceOverride);
 router.post('/master-control', authenticate, requireRole(['admin']), monitoringController.postMasterControl);
 router.get('/climate', authenticate, requireRole(['admin']), monitoringController.getClimate);
 router.put('/climate', authenticate, requireRole(['admin']), monitoringController.updateClimate);

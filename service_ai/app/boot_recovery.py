@@ -98,7 +98,7 @@ class BootRecoveryManager:
                 count = cur.fetchone()[0]
                 return count > 0
         except Exception as e:
-            log.error(f"❌ Error checking active schedule for Room {room_id}: {e}")
+            log.error(f"❌ Error checking active schedule for Room {room_id}: {e}", exc_info=True)
             return False
         finally:
             if conn:
@@ -171,7 +171,7 @@ class BootRecoveryManager:
                 conn.commit()
                 log.info(f"🟢 Successfully restored active schedule (ON) state for Room {room_id}")
         except Exception as e:
-            log.error(f"❌ Error restoring from schedule for Room {room_id}: {e}")
+            log.error(f"❌ Error restoring from schedule for Room {room_id}: {e}", exc_info=True)
             if conn:
                 conn.rollback()
         finally:
@@ -232,7 +232,7 @@ class BootRecoveryManager:
                 
                 log.info(f"💾 Successfully restored last known DB state for Room {room_id}")
         except Exception as e:
-            log.error(f"❌ Error restoring from DB state for Room {room_id}: {e}")
+            log.error(f"❌ Error restoring from DB state for Room {room_id}: {e}", exc_info=True)
         finally:
             if conn:
                 from app.zona_loader import release_connection

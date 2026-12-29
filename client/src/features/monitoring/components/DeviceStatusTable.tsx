@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '../../../components/ui/Card';
-import { DoorOpen, MoreVertical, Lightbulb, Wind, Cpu, ShieldAlert } from 'lucide-react';
+import { DoorOpen, MoreVertical, Lightbulb, Wind, Cpu, ShieldAlert, RotateCcw } from 'lucide-react';
 import { useMonitoring } from '../../../hooks/useMonitoring';
 import { useDevices as useIotDevices } from '../../../features/iot-device/hooks';
 import { usePowerSensors } from '../../../features/energy-monitor/hooks';
 import { useMe } from '../../../features/auth/hooks';
 import { serverAPI } from '../../../lib/api';
+import { toast } from 'sonner';
 
 function formatRelativeTime(dateString?: string | null): string {
   if (!dateString) return 'No data';
@@ -37,6 +38,8 @@ export function DeviceStatusTable() {
   const { data: iotDevicesRes } = useIotDevices();
   const { data: powerSensorsRes } = usePowerSensors();
   const [devices, setDevices] = useState<any[]>([]);
+  const [releasingDeviceId, setReleasingDeviceId] = useState<string | null>(null);
+  const [releaseFeedback, setReleaseFeedback] = useState<Record<string, { type: 'ok' | 'err'; text: string }>>({});
 
   const rawIotDevices = (iotDevicesRes as any)?.data || iotDevicesRes || [];
   const rawSensors = (powerSensorsRes as any)?.data || powerSensorsRes || [];
@@ -189,10 +192,43 @@ export function DeviceStatusTable() {
 
     try {
       await serverAPI.patch(`/ac-controls/${acControlId}/toggle`);
-    } catch (err) {
+    } catch (err: any) {
       console.error("Failed to toggle AC status", err);
+      const status = err?.response?.status;
+      const serverMsg = err?.response?.data?.message;
+      if (status === 503 || status === 409) {
+        toast.error(serverMsg || 'Perintah AC ditolak oleh server.');
+      } else {
+        toast.error(serverMsg || 'Gagal mengirim perintah AC.');
+      }
     }
     loadDevices();
+  };
+
+  const handleReleaseOverride = async (deviceId: string) => {
+    if (!isAdmin) return;
+    setReleasingDeviceId(deviceId);
+    setReleaseFeedback(prev => {
+      const next = { ...prev };
+      delete next[deviceId];
+      return next;
+    });
+    try {
+      await serverAPI.post(`/monitoring/devices/${deviceId}/release-override`, { scope: 'light' });
+      setReleaseFeedback(prev => ({
+        ...prev,
+        [deviceId]: { type: 'ok', text: 'Perintah kembali ke otomatis terkirim' }
+      }));
+      setTimeout(loadDevices, 800);
+    } catch (err) {
+      console.error("Failed to release light override", err);
+      setReleaseFeedback(prev => ({
+        ...prev,
+        [deviceId]: { type: 'err', text: 'Gagal kembali ke otomatis' }
+      }));
+    } finally {
+      setReleasingDeviceId(null);
+    }
   };
 
   return (
@@ -257,6 +293,7 @@ export function DeviceStatusTable() {
                 const rowTimingText = rowStatus && rowStatus.time > 0
                   ? `${rowStatus.isPowerReading ? 'Last power reading' : 'Last connected'} ${formatRelativeTime(new Date(rowStatus.time).toISOString())}`
                   : null;
+                const feedback = releaseFeedback[device.device_id];
 
                 return (
                   <tr key={device.device_id} className="hover:bg-neutral/30 transition-colors">
@@ -308,6 +345,33 @@ export function DeviceStatusTable() {
                           </div>
                         )}
                       </div>
+                      {isAdmin && device.light_controls && device.light_controls.length > 0 && (
+                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            disabled={releasingDeviceId === device.device_id}
+                            onClick={() => handleReleaseOverride(device.device_id)}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-[11px] font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                            title="Lepas override lampu dan kembali mengikuti deteksi okupansi"
+                          >
+                            <RotateCcw className="w-3 h-3" />
+                            <span>
+                              {releasingDeviceId === device.device_id ? 'Memproses...' : 'Kembali ke Otomatis'}
+                            </span>
+                          </button>
+                          {feedback && (
+                            <span
+                              className={`text-[10px] font-medium ${
+                                feedback.type === 'ok'
+                                  ? 'text-emerald-600'
+                                  : 'text-red-600'
+                              }`}
+                            >
+                              {feedback.text}
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </td>
                     <td className="py-5 px-6">
                       <div className="flex items-center">

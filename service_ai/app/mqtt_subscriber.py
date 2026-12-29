@@ -3,6 +3,8 @@ import os
 import json
 import logging
 import datetime
+import threading
+import time
 import uuid
 from dotenv import load_dotenv
 
@@ -15,7 +17,10 @@ MAX_INTEGRATION_GAP_HOURS = 1.0
 class MQTTSubscriber:
     def __init__(self):
         self.started = False
-        self._restored_rooms = set()
+        self._recovery_state_lock = threading.Lock()
+        self._recovery_active_rooms = set()
+        self._recovery_pending_rooms = set()
+        self.online_recovery_delay = float(os.getenv("ESP32_ONLINE_RECOVERY_DELAY", "2.0"))
         self.broker = os.getenv("MQTT_BROKER", "localhost")
         self.port = int(os.getenv("MQTT_PORT", 1883))
         self.username = os.getenv("MQTT_USER")
@@ -52,6 +57,8 @@ class MQTTSubscriber:
             client.subscribe(self.topic_zone_reload)
             client.subscribe("devices/+/status/response")
             client.subscribe(self.topic_esp32_online)
+            client.subscribe("devices/+/light/+")
+            client.subscribe("devices/+/override/release")
             client.subscribe(self.topic_energy)
             logger.info("📡 Subscribed to control/status/energy topics")
 
@@ -90,6 +97,10 @@ class MQTTSubscriber:
             self._handle_status_response(payload)
         elif topic.startswith("devices/") and topic.endswith("/status/online"):
             self._handle_esp32_online(topic, payload)
+        elif self._is_light_command_topic(topic):
+            self._handle_light_command(topic, payload)
+        elif self._is_override_release_topic(topic):
+            self._handle_override_release(topic, payload)
         elif topic.startswith("devices/") and topic.endswith("/energy"):
             # [FIX] this branch previously did not exist -> dead code
             self._handle_energy(topic, payload)
@@ -257,22 +268,138 @@ class MQTTSubscriber:
         logger.info("📡 ESP32 status response received, processing...")
         mqtt_commander.handle_status_response(payload)
 
+    def _is_light_command_topic(self, topic: str) -> bool:
+        parts = topic.split("/")
+        return len(parts) == 4 and parts[0] == "devices" and parts[2] == "light" and bool(parts[1]) and bool(parts[3])
+
+    def _is_override_release_topic(self, topic: str) -> bool:
+        parts = topic.split("/")
+        return len(parts) == 4 and parts[0] == "devices" and parts[2] == "override" and parts[3] == "release" and bool(parts[1])
+
+    def _handle_light_command(self, topic: str, payload):
+        if not isinstance(payload, dict) or payload.get("source") != "admin_override":
+            return
+        parts = topic.split("/")
+        room_id = parts[1]
+        try:
+            relay_channel = int(parts[3])
+        except ValueError:
+            raw_ch = payload.get("relay_channel")
+            if raw_ch is None:
+                logger.warning(f"⚠️ [OVERRIDE] Cannot parse relay channel from topic={topic} payload={payload}")
+                return
+            relay_channel = int(raw_ch)
+
+        try:
+            from app.decision_engine import decision_engine
+            decision_engine.set_manual_override(room_id, relay_channel)
+        except Exception as e:
+            logger.error(f"❌ [OVERRIDE] Failed to activate override for {topic}: {e}", exc_info=True)
+
+    def _handle_override_release(self, topic: str, payload):
+        parts = topic.split("/")
+        room_id = parts[1]
+        relay_channel = None
+        if isinstance(payload, dict) and payload.get("relay_channel") is not None:
+            try:
+                relay_channel = int(payload.get("relay_channel"))
+            except (TypeError, ValueError):
+                logger.warning(f"⚠️ [OVERRIDE] Invalid relay_channel in release payload: {payload}")
+                return
+
+        def _worker():
+            try:
+                from app.decision_engine import decision_engine
+                decision_engine.release_manual_override(room_id, relay_channel)
+            except Exception as e:
+                logger.error(
+                    f"❌ [OVERRIDE RELEASE] Worker failed for Room {room_id} "
+                    f"(channel={relay_channel}): {e}",
+                    exc_info=True,
+                )
+
+        threading.Thread(
+            target=_worker,
+            daemon=True,
+            name=f"override-release-{room_id}",
+        ).start()
+
     def _handle_esp32_online(self, topic: str, payload):
         parts = topic.split('/')
-        if len(parts) >= 2:
+        if len(parts) < 2 or not parts[1]:
+            return
+
+        room_id = parts[1]
+        with self._recovery_state_lock:
+            if room_id in self._recovery_active_rooms:
+                self._recovery_pending_rooms.add(room_id)
+                logger.info(
+                    f"⏳ [BOOT RECOVERY] Room {room_id} recovery is already running; "
+                    f"queued follow-up run (topic: {topic})"
+                )
+                return
+            self._recovery_active_rooms.add(room_id)
+
+        worker = threading.Thread(
+            target=self._run_room_recovery_worker,
+            args=(room_id, topic),
+            daemon=True,
+            name=f"boot-recovery-{room_id}",
+        )
+        try:
+            worker.start()
+        except Exception as e:
+            with self._recovery_state_lock:
+                self._recovery_active_rooms.discard(room_id)
+                self._recovery_pending_rooms.discard(room_id)
+            logger.error(
+                f"❌ [BOOT RECOVERY] Failed to start worker for Room {room_id}: {e}",
+                exc_info=True,
+            )
+
+    def _run_room_recovery_worker(self, room_id: str, topic: str):
+        while True:
+            start_ts = time.monotonic()
             try:
-                room_id = parts[1]
-                if room_id in self._restored_rooms:
-                    logger.info(f"📡 ESP32 in Room {room_id} reconnected, skip restore (already restored this session)")
-                    return
-                logger.info(f"📡 ESP32 in Room {room_id} is online! Triggering state restoration...")
+                delay = self.online_recovery_delay
+                if delay > 0:
+                    logger.info(
+                        f"⏳ [BOOT RECOVERY] Waiting {delay:.2f}s before restoring "
+                        f"Room {room_id} (topic: {topic})"
+                    )
+                    time.sleep(delay)
+
+                logger.info(
+                    f"📡 [BOOT RECOVERY] Starting state restoration for "
+                    f"Room {room_id} (topic: {topic})"
+                )
                 from app.boot_recovery import BootRecoveryManager
                 from app.mqtt_commands import mqtt_commander
                 recovery = BootRecoveryManager(mqtt_commander)
                 recovery.restore_for_room(room_id)
-                self._restored_rooms.add(room_id)
+                elapsed = time.monotonic() - start_ts
+                logger.info(
+                    f"✅ [BOOT RECOVERY] Completed state restoration for "
+                    f"Room {room_id} in {elapsed:.2f}s"
+                )
             except Exception as e:
-                logger.error(f"❌ Error restoring state: {e}")
+                elapsed = time.monotonic() - start_ts
+                logger.error(
+                    f"❌ [BOOT RECOVERY] Error restoring state for "
+                    f"Room {room_id} after {elapsed:.2f}s: {e}",
+                    exc_info=True,
+                )
+
+            with self._recovery_state_lock:
+                if room_id in self._recovery_pending_rooms:
+                    self._recovery_pending_rooms.discard(room_id)
+                    logger.info(
+                        f"🔁 [BOOT RECOVERY] Running queued follow-up restoration "
+                        f"for Room {room_id}"
+                    )
+                    continue
+                self._recovery_active_rooms.discard(room_id)
+                break
 
     def publish(self, topic: str, payload: dict):
         if isinstance(payload, (dict, list)):

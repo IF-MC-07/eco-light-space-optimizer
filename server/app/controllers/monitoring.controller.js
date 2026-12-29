@@ -2,6 +2,14 @@ import responseFormatter from '../utils/response.js';
 import db from '../models/index.js';
 import mqttService from '../services/mqttService.js';
 import { isSimulatedRoom } from '../utils/simulationGuard.js';
+import { parseAcTemperature } from '../utils/acTemperature.js';
+import {
+  checkCompressorProtection,
+  recordAcTurnedOff,
+  isAcOnStatus,
+  isAcOffStatus,
+} from '../utils/acCompressorProtection.js';
+import { checkRoomControllerOnline } from '../utils/acControllerOnline.js';
 
 export const getEnergi = async (req, res, next) => {
   try {
@@ -29,7 +37,7 @@ export const getEnergi = async (req, res, next) => {
 export const getSensor = async (req, res, next) => {
   try {
     const { room_id } = req.query;
-    
+
     let whereClause = {};
     if (room_id) {
       whereClause.room_id = room_id;
@@ -75,12 +83,12 @@ export const getStats = async (req, res, next) => {
       : 24.0;
 
     return responseFormatter.success(res, {
-        lights_active,
-        lights_total,
-        ac_units_running,
-        avg_temperature,
-        energy_mode: "ECO"
-      }, 'Success');
+      lights_active,
+      lights_total,
+      ac_units_running,
+      avg_temperature,
+      energy_mode: "ECO"
+    }, 'Success');
   } catch (error) {
     next(error);
   }
@@ -123,7 +131,7 @@ export const getDevices = async (req, res, next) => {
       };
     });
 
-    return responseFormatter.success(res, formatted , 'Success');
+    return responseFormatter.success(res, formatted, 'Success');
   } catch (error) {
     next(error);
   }
@@ -132,12 +140,21 @@ export const getDevices = async (req, res, next) => {
 export const updateDevice = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const { device_status, light_status, ac_status, temperature } = req.body;
+    const { device_status, light_status, ac_status, temperature } = req.body || {};
+
+    let parsedTemp;
+    if (temperature !== undefined) {
+      const tempCheck = parseAcTemperature(temperature);
+      if (!tempCheck.valid) {
+        return responseFormatter.error(res, tempCheck.message, 400);
+      }
+      parsedTemp = tempCheck.value;
+    }
 
     const device = await db.IotDevice.findByPk(id);
 
     if (!device) {
-      return responseFormatter.error(res, 'Device not found' , 404);
+      return responseFormatter.error(res, 'Device not found', 404);
     }
 
     // DSLB Guard: Lookup room_id and guard before device save, controls update, or MQTT publish
@@ -151,7 +168,44 @@ export const updateDevice = async (req, res, next) => {
     }
     if (guardRoomId && await isSimulatedRoom(guardRoomId)) {
       console.info(`[DSLB Guard] Skipping updateDevice for simulated room ${guardRoomId} (device ${id})`);
-      return responseFormatter.success(res, null, 'Device updated successfully' );
+      return responseFormatter.success(res, null, 'Device updated successfully');
+    }
+
+    // Offline controller check for AC commands BEFORE any DB write or MQTT publish
+    if (device_status !== undefined || ac_status !== undefined || parsedTemp !== undefined) {
+      const acControlsOnlineCheck = await db.AcControl.findAll({ where: { device_id: id } });
+      for (const control of acControlsOnlineCheck) {
+        const onlineCheck = await checkRoomControllerOnline(control.room_id);
+        if (!onlineCheck.online) {
+          return responseFormatter.error(res, onlineCheck.message, 503);
+        }
+      }
+    }
+
+    // Compressor protection check BEFORE any DB write or MQTT publish
+    if (device_status !== undefined) {
+      const isTurnOnCheck = ['aktif', 'active', 'ACTIVE', 'AKTIF', 'on', 'ON'].includes(device_status.toLowerCase());
+      if (isTurnOnCheck) {
+        const acControlsCheck = await db.AcControl.findAll({ where: { device_id: id } });
+        for (const control of acControlsCheck) {
+          const check = checkCompressorProtection(control.ac_control_id);
+          if (!check.allowed) {
+            return responseFormatter.error(res, check.message, 409);
+          }
+        }
+      }
+    }
+    if (ac_status !== undefined || parsedTemp !== undefined) {
+      const acControlsCheck = await db.AcControl.findAll({ where: { device_id: id } });
+      for (const control of acControlsCheck) {
+        const targetStatus = ac_status !== undefined ? ac_status : control.ac_status;
+        if (isAcOnStatus(targetStatus)) {
+          const check = checkCompressorProtection(control.ac_control_id);
+          if (!check.allowed) {
+            return responseFormatter.error(res, check.message, 409);
+          }
+        }
+      }
     }
 
     if (device_status !== undefined) {
@@ -170,7 +224,7 @@ export const updateDevice = async (req, res, next) => {
       });
       for (const control of lightControls) {
         await control.update({ light_status: targetLightStatus, updated_at: new Date() });
-        
+
         // Publish general MQTT
         const generalTopic = process.env.MQTT_TOPIC_CONTROL || 'kelas/control';
         const generalPayload = {
@@ -202,7 +256,10 @@ export const updateDevice = async (req, res, next) => {
       });
       for (const control of acControls) {
         await control.update({ ac_status: targetAcStatus, updated_at: new Date() });
-        
+        if (isAcOffStatus(targetAcStatus)) {
+          recordAcTurnedOff(control.ac_control_id);
+        }
+
         // Publish AC MQTT
         const topic = `devices/${control.room_id}/ac`;
         const payload = {
@@ -223,7 +280,7 @@ export const updateDevice = async (req, res, next) => {
       });
       for (const control of lightControls) {
         await control.update({ light_status, updated_at: new Date() });
-        
+
         // Publish general MQTT
         const generalTopic = process.env.MQTT_TOPIC_CONTROL || 'kelas/control';
         const generalPayload = {
@@ -252,7 +309,7 @@ export const updateDevice = async (req, res, next) => {
 
     const acUpdates = {};
     if (ac_status !== undefined) acUpdates.ac_status = ac_status;
-    if (temperature !== undefined) acUpdates.temperature_setting = temperature;
+    if (parsedTemp !== undefined) acUpdates.temperature_setting = parsedTemp;
 
     if (Object.keys(acUpdates).length > 0) {
       const acControls = await db.AcControl.findAll({
@@ -260,7 +317,10 @@ export const updateDevice = async (req, res, next) => {
       });
       for (const control of acControls) {
         await control.update({ ...acUpdates, updated_at: new Date() });
-        
+        if (isAcOffStatus(control.ac_status)) {
+          recordAcTurnedOff(control.ac_control_id);
+        }
+
         // Publish AC MQTT
         if (acUpdates.ac_status !== undefined || acUpdates.temperature_setting !== undefined) {
           const topic = `devices/${control.room_id}/ac`;
@@ -276,7 +336,68 @@ export const updateDevice = async (req, res, next) => {
       }
     }
 
-    return responseFormatter.success(res, null, 'Device updated successfully' );
+    return responseFormatter.success(res, null, 'Device updated successfully');
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const releaseDeviceOverride = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const rawChannel = req.body?.relay_channel;
+    let relayChannel = null;
+
+    if (rawChannel !== undefined && rawChannel !== null) {
+      const parsed = Number(rawChannel);
+      if (!Number.isInteger(parsed) || parsed < 0) {
+        return responseFormatter.error(res, 'Invalid relay_channel', 400);
+      }
+      relayChannel = parsed;
+    }
+
+    const device = await db.IotDevice.findByPk(id);
+    if (!device) {
+      return responseFormatter.error(res, 'Device not found', 404);
+    }
+
+    let roomId = device.room_id;
+    if (!roomId) {
+      const lc = await db.LightControl.findOne({
+        where: { device_id: id },
+        include: [{ model: db.Zone }]
+      });
+      roomId = lc?.Zone?.room_id;
+    }
+
+    if (!roomId) {
+      return responseFormatter.error(res, 'Device room not found', 400);
+    }
+
+    if (await isSimulatedRoom(roomId)) {
+      console.info(`[DSLB Guard] Skipping releaseDeviceOverride for simulated room ${roomId} (device ${id})`);
+      return responseFormatter.success(res, { room_id: roomId, relay_channel: relayChannel, scope: 'light' }, 'Override released');
+    }
+
+    const topic = `devices/${roomId}/override/release`;
+    const payload = {
+      room_id: roomId,
+      relay_channel: relayChannel,
+      scope: 'light',
+      source: 'override_release',
+      timestamp: new Date().toISOString()
+    };
+
+    const published = mqttService.publish(topic, payload);
+    if (!published) {
+      return responseFormatter.error(res, 'MQTT broker not connected', 503);
+    }
+
+    return responseFormatter.success(
+      res,
+      { room_id: roomId, relay_channel: relayChannel, scope: 'light' },
+      'Override lampu dilepas, kembali ke mode otomatis'
+    );
   } catch (error) {
     next(error);
   }
@@ -334,6 +455,9 @@ export const postMasterControl = async (req, res, next) => {
         { ac_status: 'off' },
         { where: { ac_control_id: { [db.Sequelize.Op.in]: nonSimAcIds } } }
       );
+      for (const acId of nonSimAcIds) {
+        recordAcTurnedOff(acId);
+      }
 
       return responseFormatter.success(
         res,
@@ -342,6 +466,12 @@ export const postMasterControl = async (req, res, next) => {
       );
     } else if (action === 'eco_pulse') {
       const nonSimAcIds = await getNonSimulatedAcControlIds();
+      for (const acId of nonSimAcIds) {
+        const check = checkCompressorProtection(acId);
+        if (!check.allowed) {
+          return responseFormatter.error(res, check.message, 409);
+        }
+      }
       await db.AcControl.update(
         { temperature_setting: 25.0, ac_status: 'on' },
         { where: { ac_control_id: { [db.Sequelize.Op.in]: nonSimAcIds } } }
@@ -379,10 +509,10 @@ export const getClimate = async (req, res, next) => {
       : 24.0;
 
     return responseFormatter.success(res, {
-        target_temperature: avg_temperature,
-        humidity: 45,
-        air_purity: 'OPTIMAL'
-      }, 'Success');
+      target_temperature: avg_temperature,
+      humidity: 45,
+      air_purity: 'OPTIMAL'
+    }, 'Success');
   } catch (error) {
     next(error);
   }
@@ -390,11 +520,15 @@ export const getClimate = async (req, res, next) => {
 
 export const updateClimate = async (req, res, next) => {
   try {
-    const { target_temperature } = req.body;
+    const { target_temperature } = req.body || {};
     if (target_temperature !== undefined) {
+      const tempCheck = parseAcTemperature(target_temperature);
+      if (!tempCheck.valid) {
+        return responseFormatter.error(res, tempCheck.message, 400);
+      }
       const nonSimAcIds = await getNonSimulatedAcControlIds();
       await db.AcControl.update(
-        { temperature_setting: target_temperature },
+        { temperature_setting: tempCheck.value },
         { where: { ac_control_id: { [db.Sequelize.Op.in]: nonSimAcIds } } }
       );
     }
