@@ -7,18 +7,18 @@ import { Button } from '../../ui/Button';
 
 export default function ProfileSettings() {
   return (
-    <div className="w-full max-w-5xl mx-auto flex flex-col min-h-[calc(100vh-80px)] p-6 md:p-8 space-y-6">
+    <div className="w-full max-w-5xl mx-auto flex flex-col min-h-[calc(100vh-80px)] p-0 sm:p-2 xl:p-8 space-y-6">
       <div className="mb-2">
-        <h1 className="text-3xl font-heading font-bold text-black tracking-tight">Profile Settings</h1>
+        <h1 className="text-2xl sm:text-3xl font-heading font-bold text-black tracking-tight">Profile Settings</h1>
       </div>
 
       <ProfileHeader />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 flex-1">
-        <div className="lg:col-span-2">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 flex-1">
+        <div className="xl:col-span-2 min-w-0">
           <AccountDetails />
         </div>
-        <div className="lg:col-span-1 flex flex-col gap-6">
+        <div className="xl:col-span-1 flex flex-col gap-6 min-w-0">
           <SecuritySettings />
           <NotificationPreferences />
         </div>

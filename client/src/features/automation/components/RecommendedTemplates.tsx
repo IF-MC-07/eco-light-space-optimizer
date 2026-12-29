@@ -133,7 +133,7 @@ export function RecommendedTemplates({ onTemplateDeployed }: RecommendedTemplate
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-bold text-secondary uppercase tracking-wider">
           Campus Recommended Templates
         </h2>
@@ -145,7 +145,7 @@ export function RecommendedTemplates({ onTemplateDeployed }: RecommendedTemplate
       </div>
 
       {/* Template Grid */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {CAMPUS_TEMPLATES.map((tpl) => {
           const Icon = tpl.icon;
           const isSelected = selectedTemplate === tpl.id;
@@ -225,23 +225,23 @@ export function RecommendedTemplates({ onTemplateDeployed }: RecommendedTemplate
             </div>
           </div>
 
-          <div className="flex items-center justify-between pt-1">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
             <p className="text-[10px] text-secondary">
               {selectedDays.length === 0
                 ? 'Select at least 1 day'
                 : `Will run ${selectedDays.length} day(s): ${selectedDays.join(', ')}`}
             </p>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <button
                 onClick={() => { setSelectedTemplate(null); setSelectedDays([]); }}
-                className="px-4 py-2 rounded-xl text-[11px] font-bold text-secondary border border-neutral-border hover:bg-neutral transition-colors"
+                className="px-4 py-2 min-h-[44px] xl:min-h-0 rounded-xl text-[11px] font-bold text-secondary border border-neutral-border hover:bg-neutral transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={handleDeploy}
                 disabled={loading || selectedDays.length === 0}
-                className="px-5 py-2 rounded-xl text-[11px] font-black bg-primary-dark text-white hover:bg-primary transition-colors disabled:opacity-50 flex items-center gap-1.5"
+                className="px-5 py-2 min-h-[44px] xl:min-h-0 rounded-xl text-[11px] font-black bg-primary-dark text-white hover:bg-primary transition-colors disabled:opacity-50 flex items-center gap-1.5"
               >
                 {loading ? 'Deploying...' : `Deploy to ${selectedDays.length} day(s)`}
               </button>

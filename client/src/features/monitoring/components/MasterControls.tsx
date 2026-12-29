@@ -154,7 +154,7 @@ export function MasterControls() {
       {/* Modal Konfirmasi Kill All Power */}
       {showConfirmModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-neutral-border animate-in fade-in zoom-in duration-150">
+          <div className="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-xl border border-neutral-border animate-in fade-in zoom-in duration-150">
             <div className="flex items-start gap-4 mb-4">
               <div className="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center shrink-0">
                 <AlertTriangle size={24} />
@@ -181,12 +181,12 @@ export function MasterControls() {
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3">
+            <div className="flex flex-wrap items-center justify-end gap-3">
               <button
                 type="button"
                 disabled={isExecuting}
                 onClick={() => setShowConfirmModal(false)}
-                className="px-4 py-2 text-xs font-bold text-secondary-dark hover:bg-slate-100 rounded-xl transition-colors disabled:opacity-50"
+                className="px-4 py-2 min-h-[44px] xl:min-h-0 text-xs font-bold text-secondary-dark hover:bg-slate-100 rounded-xl transition-colors disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -194,7 +194,7 @@ export function MasterControls() {
                 type="button"
                 disabled={isExecuting}
                 onClick={handleKillAllExecute}
-                className="px-5 py-2 text-xs font-bold text-white bg-red-600 hover:bg-red-700 rounded-xl transition-colors shadow-sm disabled:opacity-50 flex items-center gap-2"
+                className="px-5 py-2 min-h-[44px] xl:min-h-0 text-xs font-bold text-white bg-red-600 hover:bg-red-700 rounded-xl transition-colors shadow-sm disabled:opacity-50 flex items-center gap-2"
               >
                 {isExecuting ? 'Processing...' : 'Yes, Kill All Power'}
               </button>
@@ -206,39 +206,39 @@ export function MasterControls() {
       {/* Modal Hasil Eksekusi per Ruangan */}
       {executionResults && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-neutral-border animate-in fade-in zoom-in duration-150">
-            <div className="flex items-center justify-between pb-3 border-b border-neutral-border mb-4">
+          <div className="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col p-5 sm:p-6 shadow-xl border border-neutral-border animate-in fade-in zoom-in duration-150">
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-neutral-border mb-4 shrink-0">
               <h3 className="text-base font-bold text-black font-heading">Kill All Power Execution Results</h3>
               <button
                 type="button"
                 onClick={() => setExecutionResults(null)}
-                className="text-slate-400 hover:text-black transition-colors"
+                className="text-slate-400 hover:text-black transition-colors min-w-[44px] min-h-[44px] xl:min-w-0 xl:min-h-0 flex items-center justify-center -mr-2 xl:mr-0 shrink-0"
               >
                 <X size={18} />
               </button>
             </div>
 
-            <div className="max-h-72 overflow-y-auto space-y-2 pr-1 mb-6">
+            <div className="flex-1 min-h-0 max-h-72 overflow-y-auto space-y-2 pr-1 mb-6">
               {executionResults.map((res: ExecutionResultItem) => (
                 <div
                   key={res.roomId}
-                  className={`p-3 rounded-xl border flex items-center justify-between text-xs ${
+                  className={`p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs ${
                     res.success ? 'bg-green-50/70 border-green-200' : 'bg-red-50/70 border-red-200'
                   }`}
                 >
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     {res.success ? (
                       <CheckCircle2 size={16} className="text-green-600 shrink-0" />
                     ) : (
                       <XCircle size={16} className="text-red-600 shrink-0" />
                     )}
-                    <div>
-                      <p className="font-bold text-black">{res.roomName}</p>
-                      <p className="text-[11px] text-secondary mt-0.5">{res.message}</p>
+                    <div className="min-w-0">
+                      <p className="font-bold text-black break-words">{res.roomName}</p>
+                      <p className="text-[11px] text-secondary mt-0.5 break-words">{res.message}</p>
                     </div>
                   </div>
                   <span
-                    className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                    className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase self-start sm:self-center shrink-0 ${
                       res.success ? 'bg-blue-100 text-blue-800' : 'bg-red-100 text-red-800'
                     }`}
                   >
@@ -248,11 +248,11 @@ export function MasterControls() {
               ))}
             </div>
 
-            <div className="flex justify-end">
+            <div className="flex justify-end shrink-0">
               <button
                 type="button"
                 onClick={() => setExecutionResults(null)}
-                className="px-5 py-2 text-xs font-bold text-white bg-primary-dark hover:bg-primary rounded-xl transition-colors shadow-sm"
+                className="px-5 py-2 min-h-[44px] xl:min-h-0 text-xs font-bold text-white bg-primary-dark hover:bg-primary rounded-xl transition-colors shadow-sm"
               >
                 Close
               </button>

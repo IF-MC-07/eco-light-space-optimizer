@@ -54,15 +54,15 @@ export default function SavingsReport() {
       </div>
 
       {/* Main Content Grid */}
-      <div className="grid grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         {/* Left Column (Span 2) */}
-        <div className="col-span-2 space-y-6">
+        <div className="xl:col-span-2 space-y-6 min-w-0">
           <SavingsTrendChart filters={filters} />
           <SavingsBreakdownTable filters={filters} />
         </div>
 
         {/* Right Column (Span 1) */}
-        <div className="col-span-1 space-y-6">
+        <div className="xl:col-span-1 space-y-6 min-w-0">
           <YoYComparison filters={filters} />
         </div>
       </div>

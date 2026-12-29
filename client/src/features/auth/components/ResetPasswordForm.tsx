@@ -76,7 +76,7 @@ export function ResetPasswordForm() {
             <button 
               type="button" 
               onClick={() => setShowPassword(!showPassword)}
-              className="hover:text-secondary-dark transition-colors focus:outline-none"
+              className="relative hover:text-secondary-dark transition-colors focus:outline-none before:content-[''] before:absolute before:-inset-3 xl:before:hidden"
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
@@ -117,14 +117,14 @@ export function ResetPasswordForm() {
         <Button 
           type="submit"
           disabled={loading}
-          className="w-full bg-primary hover:bg-primary-dark text-white py-6 text-sm font-semibold rounded-md shadow-sm transition-all mt-8"
+          className="w-full bg-primary hover:bg-primary-dark text-white py-4 sm:py-6 text-sm font-semibold rounded-md shadow-sm transition-all mt-6 sm:mt-8"
         >
           {loading ? "Resetting..." : "Reset Password"}
         </Button>
       </form>
 
       <div className="mt-8 text-center">
-        <a href="login" className="inline-flex items-center space-x-2 text-sm font-bold text-primary hover:text-primary-dark transition-colors">
+        <a href="login" className="inline-flex items-center space-x-2 text-sm font-bold text-primary hover:text-primary-dark transition-colors min-h-[44px] xl:min-h-0">
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Security Login</span>
         </a>

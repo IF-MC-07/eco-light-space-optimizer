@@ -13,11 +13,11 @@ export function CurrentStatusBox() {
 
   return (
     <Card className="border-transparent shadow-sm mb-6">
-      <CardContent className="p-6 mt-5">
+      <CardContent className="p-4 sm:p-6 mt-5">
         <p className="text-[11px] font-bold text-black uppercase tracking-widest mb-6">Current Status</p>
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-6">
-            <Skeleton className="h-32 w-3/4 rounded-xl" />
+            <Skeleton className="h-32 w-full sm:w-3/4 rounded-xl" />
           </div>
         ) : isError ? (
           <ErrorState message="Failed to load current power status" onRetry={() => refetch()} />
@@ -25,7 +25,7 @@ export function CurrentStatusBox() {
           <EmptyState message="No data" description="No current power readings from sensors." />
         ) : (
           <div className="flex flex-col items-center justify-center py-6">
-            <div className="bg-white rounded-xl shadow-sm border border-neutral-border p-8 mb-2 text-center w-3/4">
+            <div className="bg-white rounded-xl shadow-sm border border-neutral-border p-6 sm:p-8 mb-2 text-center w-full sm:w-3/4">
               <h2 className="text-4xl font-heading font-bold text-primary-dark mb-1">{kwDraw}</h2>
               <p className="text-[10px] font-bold text-secondary uppercase tracking-widest">kW Draw</p>
             </div>

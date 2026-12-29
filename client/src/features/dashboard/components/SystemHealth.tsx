@@ -41,12 +41,12 @@ export function SystemHealth() {
 
   return (
     <Card className="h-full border-transparent shadow-sm flex flex-col justify-between">
-      <CardHeader className="pb-3 pt-5 px-6">
+      <CardHeader className="pb-3 pt-5 px-4 xl:px-6">
         <CardTitle className="text-[11px] text-secondary font-bold uppercase tracking-widest">
           System Health
         </CardTitle>
       </CardHeader>
-      <CardContent className="px-6 pb-6 pt-1 flex-1 flex flex-col justify-around space-y-4">
+      <CardContent className="px-4 xl:px-6 pb-6 pt-1 flex-1 flex flex-col justify-around space-y-4">
         {isLoading ? (
           <div className="space-y-4">
             {[1, 2, 3, 4].map((i) => (
@@ -62,26 +62,26 @@ export function SystemHealth() {
             return (
               <div
                 key={comp.id}
-                className="flex items-center justify-between py-2 border-b border-neutral-border/40 last:border-b-0"
+                className="flex items-start justify-between gap-2 py-2 border-b border-neutral-border/40 last:border-b-0"
               >
-                <div className="flex items-center gap-3 min-w-0 pr-2">
-                  <div className="p-1.5 rounded-md bg-neutral-light/70 shrink-0">
+                <div className="flex items-start gap-3 min-w-0 flex-1 pr-2">
+                  <div className="p-1.5 rounded-md bg-neutral-light/70 shrink-0 mt-0.5">
                     {getComponentIcon(comp.id)}
                   </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-black truncate">{comp.name}</p>
-                    <p className="text-[11px] text-secondary-light truncate mt-0.5">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-bold text-black break-words leading-snug">{comp.name}</p>
+                    <p className="text-[11px] text-secondary-light break-words leading-snug mt-0.5">
                       {comp.lastSeenText}
                     </p>
                     {comp.helpText && (
-                      <p className="text-[10px] text-slate-400 truncate mt-0.5">
+                      <p className="text-[10px] text-slate-400 break-words leading-snug mt-0.5">
                         {comp.helpText}
                       </p>
                     )}
                   </div>
                 </div>
                 <span
-                  className={`px-2.5 py-0.5 text-[10px] font-bold rounded-md border shrink-0 uppercase tracking-wider ${badgeCls}`}
+                  className={`px-2.5 py-0.5 text-[10px] font-bold rounded-md border shrink-0 mt-0.5 uppercase tracking-wider ${badgeCls}`}
                 >
                   {comp.statusLabel}
                 </span>

@@ -107,18 +107,18 @@ export function EditScheduleModal({ isOpen, onClose, schedule, isAddingNew = fal
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-sm p-4">
       <div 
-        className="bg-white rounded-3xl shadow-2xl w-full max-w-[440px] overflow-hidden flex flex-col relative animate-in fade-in zoom-in-95 duration-200"
+        className="bg-white rounded-3xl shadow-2xl w-full max-w-[440px] max-h-[90vh] overflow-y-auto flex flex-col relative animate-in fade-in zoom-in-95 duration-200"
         role="dialog"
         aria-modal="true"
       >
-        <div className="p-8">
-          <div className="flex justify-between items-start mb-4">
+        <div className="p-5 sm:p-8">
+          <div className="flex justify-between items-start gap-3 mb-4">
             <span className="text-[10px] font-bold text-primary-dark uppercase tracking-widest bg-[#D1FAE5] px-3 py-1.5 rounded-full">
               {isAddingNew ? "New Automation" : "Automation Detail"}
             </span>
             <button 
               onClick={onClose}
-              className="w-8 h-8 rounded-lg bg-[#F1F5F9] flex items-center justify-center text-secondary-dark hover:bg-[#E2E8F0] transition-colors"
+              className="w-11 h-11 xl:w-8 xl:h-8 rounded-lg bg-[#F1F5F9] flex items-center justify-center text-secondary-dark hover:bg-[#E2E8F0] transition-colors shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
@@ -154,7 +154,7 @@ export function EditScheduleModal({ isOpen, onClose, schedule, isAddingNew = fal
                       key={day}
                       type="button"
                       onClick={() => toggleDay(day)}
-                      className={`px-3 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-widest transition-all border
+                      className={`px-3 py-1.5 min-h-[44px] min-w-[44px] xl:min-h-0 xl:min-w-0 rounded-lg text-[11px] font-black uppercase tracking-widest transition-all border
                         ${active
                           ? "bg-primary-dark text-white border-primary-dark shadow-sm"
                           : "bg-[#F1F5F9] text-secondary-light border-transparent hover:border-primary/30 hover:text-primary-dark"
@@ -171,7 +171,7 @@ export function EditScheduleModal({ isOpen, onClose, schedule, isAddingNew = fal
             </div>
 
             {/* Time Range */}
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <label className="text-[11px] font-bold text-secondary-dark uppercase tracking-widest">Start Time</label>
                 <div className="relative">
@@ -226,7 +226,7 @@ export function EditScheduleModal({ isOpen, onClose, schedule, isAddingNew = fal
           </div>
         </div>
 
-        <div className="px-8 pb-8 bg-[#F8FAFC] flex flex-col items-center pt-8 border-t border-neutral-border/50">
+        <div className="px-5 pb-5 pt-5 sm:px-8 sm:pb-8 sm:pt-8 bg-[#F8FAFC] flex flex-col items-center border-t border-neutral-border/50">
           {!isAddingNew && (
             <button
               onClick={() => setIsDeleteAlertOpen(true)}
@@ -245,7 +245,7 @@ export function EditScheduleModal({ isOpen, onClose, schedule, isAddingNew = fal
           </Button>
           <button 
             onClick={onClose}
-            className="text-sm font-bold text-secondary-dark hover:text-primary transition-colors"
+            className="text-sm font-bold text-secondary-dark hover:text-primary transition-colors min-h-[44px] xl:min-h-0"
           >
             Cancel
           </button>

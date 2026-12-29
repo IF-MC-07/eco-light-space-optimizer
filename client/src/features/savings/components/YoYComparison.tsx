@@ -24,7 +24,7 @@ function EvidenceDisclosure({ evidence }: { evidence: Record<string, any> }) {
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="text-[11px] font-bold text-primary-dark hover:underline flex items-center gap-1"
+        className="text-[11px] font-bold text-primary-dark hover:underline flex items-center gap-1 min-h-[44px] xl:min-h-0"
       >
         <span>{open ? '▾' : '▸'}</span>
         <span>View calculation basis</span>
@@ -196,10 +196,10 @@ export function YoYComparison({ filters }: YoYComparisonProps) {
                   : 'bg-neutral-50 border-neutral-200 text-secondary-dark'
               }`}
             >
-              <div className="font-bold flex items-center justify-between mb-1">
-                <span className="flex items-center gap-1.5">
+              <div className="font-bold flex flex-wrap items-center justify-between gap-2 mb-1">
+                <span className="flex items-center gap-1.5 min-w-0">
                   <span
-                    className={`w-2 h-2 rounded-full ${
+                    className={`w-2 h-2 rounded-full shrink-0 ${
                       isSuccess
                         ? 'bg-green-600'
                         : isWarning
@@ -235,10 +235,10 @@ export function YoYComparison({ filters }: YoYComparisonProps) {
 
   return (
     <Card className="border-transparent shadow-sm">
-      <CardHeader className="pb-4 pt-6 px-6">
+      <CardHeader className="pb-4 pt-6 px-4 sm:px-6">
         <CardTitle className="text-lg text-black font-heading font-bold">Period Comparison</CardTitle>
       </CardHeader>
-      <CardContent className="px-6 pb-6 space-y-6">
+      <CardContent className="px-4 sm:px-6 pb-6 space-y-6">
         {renderBanner()}
 
         <div className="space-y-4 pt-2">

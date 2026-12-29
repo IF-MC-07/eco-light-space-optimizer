@@ -180,7 +180,7 @@ export function EditDeviceModal({ isOpen, onClose, device }: EditDeviceModalProp
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-sm p-4">
       <div 
-        className="bg-white rounded-3xl shadow-2xl w-full max-w-[480px] overflow-hidden flex flex-col p-8 md:p-10 relative animate-in fade-in zoom-in-95 duration-200"
+        className="bg-white rounded-3xl shadow-2xl w-full max-w-[480px] max-h-[90vh] overflow-y-auto flex flex-col p-5 sm:p-8 xl:p-10 relative animate-in fade-in zoom-in-95 duration-200"
         role="dialog"
         aria-modal="true"
       >
@@ -343,18 +343,18 @@ export function EditDeviceModal({ isOpen, onClose, device }: EditDeviceModalProp
           </div>
         </div>
 
-        <div className="flex items-center justify-end space-x-6 mt-10">
+        <div className="flex flex-wrap items-center justify-end gap-4 sm:gap-6 mt-6 sm:mt-10">
           <button 
             onClick={onClose}
             disabled={isPending || isCustomPending}
-            className="text-sm font-bold text-secondary-dark hover:text-primary transition-colors disabled:opacity-50"
+            className="text-sm font-bold text-secondary-dark hover:text-primary transition-colors disabled:opacity-50 min-h-[44px] xl:min-h-0"
           >
             Discard Changes
           </button>
           <Button 
             onClick={handleUpdate}
             disabled={isPending || isCustomPending || !isFormValid()}
-            className="bg-primary-dark hover:bg-primary text-white py-3 px-6 rounded-lg text-sm font-semibold transition-colors shadow-sm disabled:opacity-50"
+            className="bg-primary-dark hover:bg-primary text-white py-3 px-6 min-h-[44px] xl:min-h-0 rounded-lg text-sm font-semibold transition-colors shadow-sm disabled:opacity-50"
           >
             {isPending || isCustomPending ? "Saving..." : "Save Settings"}
           </Button>

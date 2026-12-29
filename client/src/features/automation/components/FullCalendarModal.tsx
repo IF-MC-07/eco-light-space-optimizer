@@ -122,39 +122,47 @@ export function FullCalendarModal({ isOpen, onClose }: FullCalendarModalProps) {
         aria-modal="true"
       >
         {/* Header */}
-        <div className="p-8 flex items-center justify-between border-b border-neutral-border">
-          <div className="flex items-center gap-6">
-            <div className="w-12 h-12 bg-[#F1F5F9] rounded-2xl flex items-center justify-center text-secondary-dark">
-              {isLoadingHolidays ? (
-                <Loader2 className="w-6 h-6 animate-spin text-primary-dark" />
-              ) : (
-                <CalendarIcon className="w-6 h-6" />
-              )}
+        <div className="p-4 sm:p-6 xl:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-neutral-border">
+          <div className="flex items-center justify-between lg:justify-start gap-3 sm:gap-6 min-w-0">
+            <div className="flex items-center gap-3 sm:gap-6 min-w-0">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 bg-[#F1F5F9] rounded-2xl flex items-center justify-center text-secondary-dark shrink-0">
+                {isLoadingHolidays ? (
+                  <Loader2 className="w-5 h-5 sm:w-6 sm:h-6 animate-spin text-primary-dark" />
+                ) : (
+                  <CalendarIcon className="w-5 h-5 sm:w-6 sm:h-6" />
+                )}
+              </div>
+              <div className="min-w-0">
+                <h2 className="text-lg sm:text-2xl font-heading font-bold text-secondary-dark tracking-tight break-words">System Automation Calendar</h2>
+                <p className="text-xs sm:text-sm text-secondary-light">Viewing automation rules & national holidays</p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-2xl font-heading font-bold text-secondary-dark tracking-tight">System Automation Calendar</h2>
-              <p className="text-sm text-secondary-light">Viewing automation rules & national holidays</p>
-            </div>
+            <button 
+              onClick={onClose}
+              className="lg:hidden w-11 h-11 rounded-xl bg-[#F1F5F9] flex items-center justify-center text-secondary-dark hover:bg-tertiary/10 hover:text-tertiary transition-all shrink-0"
+            >
+              <X className="w-5 h-5" />
+            </button>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-4 shrink-0">
             <button 
               onClick={() => setCurrentDate(new Date())}
-              className="px-4 py-2 bg-white border border-neutral-border rounded-xl text-xs font-bold text-secondary-dark hover:bg-neutral transition-all shadow-sm flex items-center gap-2"
+              className="px-4 py-2 min-h-[44px] xl:min-h-0 bg-white border border-neutral-border rounded-xl text-xs font-bold text-secondary-dark hover:bg-neutral transition-all shadow-sm flex items-center gap-2"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               Today
             </button>
             <div className="flex items-center bg-[#F1F5F9] rounded-xl p-1">
-              <button onClick={prevMonth} className="p-2 hover:bg-white rounded-lg transition-all"><ChevronLeft className="w-5 h-5" /></button>
-              <span className="px-6 font-bold text-secondary-dark min-w-[150px] text-center">
+              <button onClick={prevMonth} className="p-2 min-w-[44px] min-h-[44px] xl:min-w-0 xl:min-h-0 flex items-center justify-center hover:bg-white rounded-lg transition-all"><ChevronLeft className="w-5 h-5" /></button>
+              <span className="px-3 sm:px-6 font-bold text-sm sm:text-base text-secondary-dark min-w-[120px] sm:min-w-[150px] text-center whitespace-nowrap">
                 {monthNames[month]} {year}
               </span>
-              <button onClick={nextMonth} className="p-2 hover:bg-white rounded-lg transition-all"><ChevronRight className="w-5 h-5" /></button>
+              <button onClick={nextMonth} className="p-2 min-w-[44px] min-h-[44px] xl:min-w-0 xl:min-h-0 flex items-center justify-center hover:bg-white rounded-lg transition-all"><ChevronRight className="w-5 h-5" /></button>
             </div>
             <button 
               onClick={onClose}
-              className="w-10 h-10 rounded-xl bg-[#F1F5F9] flex items-center justify-center text-secondary-dark hover:bg-tertiary/10 hover:text-tertiary transition-all"
+              className="hidden lg:flex w-11 h-11 xl:w-10 xl:h-10 rounded-xl bg-[#F1F5F9] items-center justify-center text-secondary-dark hover:bg-tertiary/10 hover:text-tertiary transition-all"
             >
               <X className="w-5 h-5" />
             </button>
@@ -162,7 +170,7 @@ export function FullCalendarModal({ isOpen, onClose }: FullCalendarModalProps) {
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-8 relative">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 xl:p-8 relative">
           {isLoadingHolidays && holidays.length === 0 && (
             <div className="absolute inset-0 z-10 bg-white/50 backdrop-blur-[2px] flex items-center justify-center">
               <div className="flex flex-col items-center gap-3">
@@ -180,6 +188,8 @@ export function FullCalendarModal({ isOpen, onClose }: FullCalendarModalProps) {
             </div>
           )}
 
+          <div className="overflow-x-auto">
+            <div className="min-w-[640px]">
           {/* Day Names */}
           <div className="grid grid-cols-7 gap-0 border-x border-t border-neutral-border/30 rounded-t-xl overflow-hidden">
             {["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"].map((day, idx) => (
@@ -196,10 +206,12 @@ export function FullCalendarModal({ isOpen, onClose }: FullCalendarModalProps) {
           <div className="grid grid-cols-7 gap-0 border-l border-neutral-border/30 rounded-b-xl overflow-hidden">
             {days}
           </div>
+            </div>
+          </div>
         </div>
 
         {/* Legend Footer */}
-        <div className="p-6 bg-[#F8FAFC] border-t border-neutral-border flex flex-wrap items-center justify-between gap-4">
+        <div className="p-4 sm:p-6 bg-[#F8FAFC] border-t border-neutral-border flex flex-wrap items-center justify-between gap-3 sm:gap-4">
           <div className="flex flex-wrap items-center gap-6">
             <div className="flex items-center gap-2">
               <div className="w-3 h-3 bg-primary-dark rounded-full"></div>

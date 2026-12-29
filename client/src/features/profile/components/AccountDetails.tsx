@@ -35,21 +35,21 @@ export function AccountDetails() {
 
   return (
     <Card className="h-full border-transparent bg-[#F5F7F5] shadow-sm">
-      <CardHeader className="pb-4 pt-6 px-6 flex flex-row items-center justify-between">
+      <CardHeader className="pb-4 pt-6 px-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <UserCircle2 className="w-5 h-5 text-primary-dark" />
+          <UserCircle2 className="w-5 h-5 text-primary-dark shrink-0" />
           <CardTitle className="text-lg font-bold text-black font-heading">Account Details</CardTitle>
         </div>
         <Button 
           onClick={handleUpdate} 
           disabled={isPending}
-          className="bg-primary-dark hover:bg-primary text-white flex items-center gap-2"
+          className="bg-primary-dark hover:bg-primary text-white flex items-center gap-2 min-h-[44px] xl:min-h-0 self-start sm:self-auto"
         >
           <Save size={14} />
           {isPending ? 'Saving...' : 'Save Details'}
         </Button>
       </CardHeader>
-      <CardContent className="px-6 pb-6 space-y-5">
+      <CardContent className="px-4 sm:px-6 pb-6 space-y-5">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div className="space-y-1.5">
             <label className="text-[10px] font-bold text-secondary uppercase tracking-widest">Full Name</label>

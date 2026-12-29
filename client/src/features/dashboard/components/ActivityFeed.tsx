@@ -140,10 +140,10 @@ export function ActivityFeed() {
 
   return (
     <Card className="border-transparent shadow-sm">
-      <CardHeader className="flex flex-row items-center justify-between pb-4 pt-6 px-6">
+      <CardHeader className="flex flex-row items-center justify-between pb-4 pt-6 px-4 xl:px-6">
         <CardTitle className="text-sm font-bold text-black">Recent Activity</CardTitle>
       </CardHeader>
-      <CardContent className="px-6 pb-6">
+      <CardContent className="px-4 xl:px-6 pb-6">
         {isLoading ? (
           <div className="py-6 text-center text-sm text-secondary">
             Loading recent activity...
@@ -157,7 +157,7 @@ export function ActivityFeed() {
             {activityLogs.slice(0, 10).map((log: any) => {
               const item = getActivityDetails(log);
               return (
-                <div key={log.log_id} className="flex items-start gap-4">
+                <div key={log.log_id} className="flex items-start gap-3 xl:gap-4">
                   <div
                     className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${item.bgClass}`}
                   >

@@ -236,8 +236,8 @@ export function DeviceStatusTable() {
 
   return (
     <Card className="border-none shadow-md overflow-hidden bg-white rounded-xl">
-      <CardHeader className="flex flex-row items-center justify-between pb-4 border-b border-neutral-border bg-neutral/20">
-        <div className="flex flex-col gap-1">
+      <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 xl:px-6 pb-4 border-b border-neutral-border bg-neutral/20">
+        <div className="flex flex-col gap-1 min-w-0">
           <CardTitle className="text-lg text-black font-heading font-bold flex items-center gap-2">
             Device Status & Override Control
           </CardTitle>
@@ -248,9 +248,9 @@ export function DeviceStatusTable() {
           </p>
         </div>
         {latestStatus && latestStatus.time > 0 && (
-          <div className="flex flex-col items-end gap-0.5">
+          <div className="flex flex-col items-start sm:items-end gap-0.5 shrink-0">
             <div
-              className={`flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold border ${
+              className={`flex items-center gap-2 px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold border max-w-full ${
                 showWarning
                   ? "bg-amber-50 text-amber-800 border-amber-200"
                   : "bg-slate-50 text-slate-700 border-slate-200"
@@ -269,7 +269,7 @@ export function DeviceStatusTable() {
                   : `Last controller connection ${formatRelativeTime(new Date(latestStatus.time).toISOString())}`}
               </span>
             </div>
-            <span className="text-[10px] text-slate-400 pr-2">
+            <span className="text-[10px] text-slate-400 sm:pr-2">
               based on last status message
             </span>
           </div>
@@ -277,14 +277,14 @@ export function DeviceStatusTable() {
       </CardHeader>
       <CardContent className="p-0">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm text-left">
+          <table className="w-full min-w-[680px] text-sm text-left">
             <thead className="text-[10px] text-secondary font-bold uppercase tracking-wider border-b border-neutral-border bg-neutral/10">
               <tr>
-                <th className="py-3.5 px-6">Room</th>
-                <th className="py-3.5 px-6">Lighting (Relay Control)</th>
-                <th className="py-3.5 px-6">AC Status</th>
-                <th className="py-3.5 px-6">Temp(°C)</th>
-                <th className="py-3.5 px-6">Master Switch</th>
+                <th className="py-3.5 px-4 xl:px-6">Room</th>
+                <th className="py-3.5 px-4 xl:px-6">Lighting (Relay Control)</th>
+                <th className="py-3.5 px-4 xl:px-6">AC Status</th>
+                <th className="py-3.5 px-4 xl:px-6">Temp(°C)</th>
+                <th className="py-3.5 px-4 xl:px-6">Master Switch</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-border/50">
@@ -305,12 +305,9 @@ export function DeviceStatusTable() {
                     : null;
 
                 return (
-                  <tr
-                    key={device.device_id}
-                    className="hover:bg-neutral/30 transition-colors"
-                  >
-                    <td className="py-5 px-6 font-semibold text-black flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-neutral border border-neutral-border flex items-center justify-center text-secondary-dark shadow-sm">
+                  <tr key={device.device_id} className="hover:bg-neutral/30 transition-colors">
+                    <td className="py-5 px-4 xl:px-6 font-semibold text-black flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-neutral border border-neutral-border flex items-center justify-center text-secondary-dark shadow-sm shrink-0">
                         <DoorOpen size={20} />
                       </div>
                       <div className="flex flex-col">
@@ -327,7 +324,7 @@ export function DeviceStatusTable() {
                         )}
                       </div>
                     </td>
-                    <td className="py-5 px-6">
+                    <td className="py-5 px-4 xl:px-6">
                       <div className="flex flex-wrap gap-2.5">
                         {device.light_controls &&
                         device.light_controls.length > 0 ? (
@@ -384,7 +381,7 @@ export function DeviceStatusTable() {
                         )}
                       </div>
                     </td>
-                    <td className="py-5 px-6">
+                    <td className="py-5 px-4 xl:px-6">
                       <div className="flex items-center">
                         {device.ac_controls && device.ac_controls.length > 0 ? (
                           device.ac_controls.map((ac: any) => {
@@ -444,7 +441,7 @@ export function DeviceStatusTable() {
                         {isAcActive ? `${device.temperature}°C` : "Off"}
                       </span>
                     </td>
-                    <td className="py-5 px-6">
+                    <td className="py-5 px-4 xl:px-6">
                       <div className="flex items-center gap-3">
                         {isAdmin ? (
                           <>
@@ -458,7 +455,7 @@ export function DeviceStatusTable() {
                                 className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-all duration-200 shadow-md ${isDeviceActive ? "left-[23px]" : "left-1"}`}
                               />
                             </button>
-                            <button className="text-slate-400 hover:text-slate-600 transition-colors">
+                            <button className="text-slate-400 hover:text-slate-600 transition-colors min-w-[44px] min-h-[44px] xl:min-w-0 xl:min-h-0 flex items-center justify-center">
                               <MoreVertical size={16} />
                             </button>
                           </>
