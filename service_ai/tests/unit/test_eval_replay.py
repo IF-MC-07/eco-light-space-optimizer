@@ -140,6 +140,20 @@ def test_foot_point_inside_outside_and_on_boundary():
     assert counts["roi"] == 3
 
 
+def test_titik_pusat_vs_kaki():
+    poly = np.array([[0, 0], [100, 0], [100, 100], [0, 100]], dtype=np.float32)
+    box = [(40.0, 40.0, 60.0, 140.0)]
+
+    assert eval_replay.count_boxes_under_rules(box, poly, width=100.0, point="kaki")["roi"] == 0
+    assert eval_replay.count_boxes_under_rules(box, poly, width=100.0, point="pusat")["roi"] == 1
+    assert eval_replay.evaluate_image_rules(
+        box, 100, 100, poly, (100, 100), ["roi"], point="kaki"
+    )["roi"] == 0
+    assert eval_replay.evaluate_image_rules(
+        box, 100, 100, poly, (100, 100), ["roi"], point="pusat"
+    )["roi"] == 1
+
+
 # ==============================================================================
 # 4. Aturan Tepi (roi_tepi)
 # ==============================================================================

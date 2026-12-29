@@ -36,7 +36,7 @@ export function RealTimeChart() {
 
   return (
     <Card className="min-h-[300px] flex flex-col border-transparent bg-[#F5F7F5] shadow-sm mb-6">
-      <CardHeader className="pb-2 flex flex-row items-start justify-between px-6 pt-6">
+      <CardHeader className="pb-2 flex flex-col sm:flex-row sm:items-start justify-between gap-2 px-4 sm:px-6 pt-5 sm:pt-6">
         <div>
           <CardTitle className="text-lg text-black font-heading font-bold mb-1">
             Konsumsi Energi Real-Time (kWh)
@@ -46,7 +46,7 @@ export function RealTimeChart() {
           </p>
         </div>
         {series.length > 0 && !isLoading && !isError && (
-          <div className="flex items-center gap-4 text-[10px] font-bold text-secondary uppercase tracking-widest">
+          <div className="flex flex-wrap items-center gap-4 text-[10px] font-bold text-secondary uppercase tracking-widest shrink-0">
             <div className="flex items-center gap-1.5">
               <div className="w-2.5 h-2.5 rounded-full bg-primary-dark"></div>
               Aktual

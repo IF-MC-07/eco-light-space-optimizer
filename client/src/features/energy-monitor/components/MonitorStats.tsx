@@ -28,7 +28,7 @@ export function MonitorStats() {
 
   if (isSummaryLoading || isSensorsLoading) {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6 mb-6">
         {[1, 2, 3, 4].map((i) => (
           <Card key={i} className="border-transparent shadow-sm">
             <CardContent className="p-5 mt-5">
@@ -76,7 +76,7 @@ export function MonitorStats() {
     : 'No data';
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6 mb-6">
       {/* Today's Consumption */}
       <Card className="border-transparent shadow-sm">
         <CardContent className="p-5 mt-5">

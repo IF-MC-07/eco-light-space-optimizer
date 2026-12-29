@@ -40,11 +40,10 @@ export const controlLimiter = rateLimit({
 // endpoints (e.g. public health-check) where no user identity exists.
 export const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 2000,
+  // Halaman monitoring melakukan polling tiap 3-5 detik, jadi 200 terlalu kecil
+  max: 3000,
   skip: (req) => req.headers['x-bypass-ratelimit'] === 'true',
   keyGenerator: (req, res) => {
-    // Use authenticated user ID when available, otherwise fall back to IP.
-    // This prevents a single NAT IP from exhausting the bucket for all campus users.
     if (req.user?.user_id) {
       return `api_user_${req.user.user_id}`;
     }

@@ -12,11 +12,11 @@ export default function Dashboard() {
       <DashboardStats />
 
       {/* Row 2: Charts and Health */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 flex flex-col h-full rounded-2xl overflow-hidden">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <div className="xl:col-span-2 flex flex-col h-full rounded-2xl overflow-hidden">
           <EnergyTrendsChart />
         </div>
-        <div className="lg:col-span-1 flex flex-col h-full">
+        <div className="xl:col-span-1 flex flex-col h-full">
           <SystemHealth />
         </div>
       </div>

@@ -89,13 +89,13 @@ export function LightingACStats() {
   ];
 
   return (
-    <div className={`grid grid-cols-1 ${cards.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'} gap-6`}>
+    <div className={`grid grid-cols-1 ${cards.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'} gap-4 sm:gap-6`}>
       {cards.map((stat, i) => (
         <Card key={i} className="relative overflow-hidden">
           <div className="absolute -top-4 -right-4 opacity-[0.03] pointer-events-none">
             <stat.icon size={120} />
           </div>
-          <CardContent className="mt-3 p-6 relative z-10 flex flex-col justify-between h-full">
+          <CardContent className="mt-3 p-4 sm:p-6 relative z-10 flex flex-col justify-between h-full">
             <div className={`w-8 h-8 rounded-md flex items-center justify-center mb-4 ${stat.iconColor}`}>
               <stat.icon size={16} />
             </div>

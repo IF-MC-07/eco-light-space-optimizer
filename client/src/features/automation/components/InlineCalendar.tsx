@@ -134,27 +134,27 @@ export function InlineCalendar() {
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <h2 className="text-sm font-bold text-secondary uppercase tracking-wider">
           Schedule Calendar
         </h2>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {isLoadingHolidays && <Loader2 size={12} className="animate-spin text-secondary-light" />}
           <button
             onClick={goToToday}
-            className="text-[10px] font-black text-secondary-dark px-3 py-1.5 bg-neutral rounded-lg border border-neutral-border hover:bg-white transition-colors flex items-center gap-1"
+            className="text-[10px] font-black text-secondary-dark px-3 py-1.5 min-h-[44px] xl:min-h-0 bg-neutral rounded-lg border border-neutral-border hover:bg-white transition-colors flex items-center gap-1"
           >
             <RefreshCw size={10} />
             Today
           </button>
           <div className="flex items-center bg-neutral border border-neutral-border rounded-lg overflow-hidden">
-            <button onClick={prevMonth} className="p-1.5 hover:bg-white transition-colors">
+            <button onClick={prevMonth} className="p-1.5 min-w-[44px] min-h-[44px] xl:min-w-0 xl:min-h-0 flex items-center justify-center hover:bg-white transition-colors">
               <ChevronLeft size={14} className="text-secondary-dark" />
             </button>
-            <span className="px-3 text-[11px] font-black text-secondary-dark">
+            <span className="px-2 sm:px-3 text-[11px] font-black text-secondary-dark whitespace-nowrap">
               {MONTH_NAMES[month]} {year}
             </span>
-            <button onClick={nextMonth} className="p-1.5 hover:bg-white transition-colors">
+            <button onClick={nextMonth} className="p-1.5 min-w-[44px] min-h-[44px] xl:min-w-0 xl:min-h-0 flex items-center justify-center hover:bg-white transition-colors">
               <ChevronRight size={14} className="text-secondary-dark" />
             </button>
           </div>
@@ -170,7 +170,8 @@ export function InlineCalendar() {
       )}
 
       {/* Calendar Grid */}
-      <div className="bg-white rounded-2xl border border-neutral-border/60 overflow-hidden shadow-sm">
+      <div className="bg-white rounded-2xl border border-neutral-border/60 overflow-x-auto shadow-sm">
+        <div className="min-w-[460px] sm:min-w-0">
         {/* Day labels */}
         <div className="grid grid-cols-7 border-b border-neutral-border/40">
           {DAY_LABELS.map((dl, i) => (
@@ -262,6 +263,7 @@ export function InlineCalendar() {
             );
           })}
         </div>
+        </div>
       </div>
 
       {/* Legend */}
@@ -292,7 +294,7 @@ export function InlineCalendar() {
       {selectedDate && (
         <div className="bg-white rounded-2xl border border-neutral-border/60 shadow-sm overflow-hidden">
           {/* Panel Header */}
-          <div className="px-5 py-3.5 flex items-center justify-between border-b border-neutral-border/40">
+          <div className="px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-neutral-border/40">
             <div>
               <p className="text-[10px] font-black text-secondary-light uppercase tracking-widest">Selected</p>
               <p className="text-sm font-black text-secondary-dark">
@@ -362,7 +364,7 @@ export function InlineCalendar() {
                       onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
                       className="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-neutral-border bg-white focus:outline-none focus:ring-2 focus:ring-primary-dark/30"
                     />
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <div>
                         <label className="text-[9px] font-black text-secondary-light uppercase tracking-widest block mb-1">Start</label>
                         <input

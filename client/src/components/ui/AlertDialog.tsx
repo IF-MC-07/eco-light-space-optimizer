@@ -27,7 +27,7 @@ export function AlertDialog({
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/20 backdrop-blur-sm p-4">
       <div 
-        className="bg-white rounded-xl shadow-xl w-full max-w-[400px] overflow-hidden flex flex-col p-8 relative animate-in fade-in zoom-in-95 duration-200 border border-white"
+        className="bg-white rounded-xl shadow-xl w-full max-w-[400px] max-h-[90vh] overflow-y-auto flex flex-col p-5 sm:p-8 relative animate-in fade-in zoom-in-95 duration-200 border border-white"
         role="alertdialog"
         aria-modal="true"
       >
@@ -42,16 +42,16 @@ export function AlertDialog({
           {description}
         </div>
 
-        <div className="flex items-center justify-end space-x-4">
+        <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-4">
           <button 
             onClick={onClose}
-            className="text-sm font-bold text-secondary-dark hover:text-primary transition-colors px-4 py-2"
+            className="text-sm font-bold text-secondary-dark hover:text-primary transition-colors px-4 py-2 min-h-[44px] xl:min-h-0"
           >
             {cancelText}
           </button>
           <Button 
             onClick={onConfirm}
-            className="bg-[#B91C1C] hover:bg-[#991B1B] text-white py-2.5 px-6 rounded-lg text-sm font-bold transition-colors shadow-sm"
+            className="bg-[#B91C1C] hover:bg-[#991B1B] text-white py-2.5 px-6 rounded-lg text-sm font-bold transition-colors shadow-sm min-h-[44px] xl:min-h-0"
           >
             {confirmText}
           </Button>

@@ -1,6 +1,7 @@
 import os
 import time
 import logging
+import psycopg2
 from dotenv import load_dotenv
 import threading
 
@@ -105,22 +106,38 @@ class DecisionEngine:
             if not room_id:
                 return
 
-            conn = None
-            try:
-                conn = get_db_connection()
-                with conn.cursor() as cur:
-                    active_room_zones = [z for z in self.zone_states.values() if z["room_id"] == room_id]
-                    now = time.time()
+            command_dispatched = [False]
+            for attempt in range(2):
+                try:
+                    self._process_room_inference(room_id, occupancy_counts, command_dispatched)
+                    return
+                except psycopg2.ProgrammingError as e:
+                    if (
+                        attempt == 0
+                        and not command_dispatched[0]
+                        and "cursor already closed" in str(e).lower()
+                    ):
+                        logger.warning("Closed cursor during inference; retrying with a fresh connection")
+                        continue
+                    logger.error(f"❌ Process inference error: {e}")
+                    return
+                except Exception as e:
+                    logger.error(f"❌ Process inference error: {e}")
+                    return
 
-                    room_occupied = any(
-                        occupancy_counts.get(z["zone_name"], 0) > 0
-                        for z in active_room_zones
-                    )
+    def _process_room_inference(self, room_id: int, occupancy_counts: dict, command_dispatched: list[bool]):
+        conn = None
+        failed = False
+        try:
+            conn = get_db_connection()
+            with conn.cursor() as cur:
+                active_room_zones = [z for z in self.zone_states.values() if z["room_id"] == room_id]
+                now = time.time()
 
-                    for zone in active_room_zones:
-                        z_id = zone["zone_id"]
-                        z_name = zone["zone_name"]
-                        count = occupancy_counts.get(z_name, 0)
+                room_occupied = any(
+                    occupancy_counts.get(z["zone_name"], 0) > 0
+                    for z in active_room_zones
+                )
 
                         zone.setdefault("pending_on", False)
                         zone.setdefault("pending_off", False)
@@ -137,15 +154,11 @@ class DecisionEngine:
                             f"Override: {is_overridden}"
                         )
 
-                        if count > 0:
-                            zone["empty_since"] = None
-                            zone["pending_off"] = False
+                    logger.debug(f"[STATE] Zone {z_name} | Count: {count} | Status: {zone['current_status']}")
 
-                            if zone["current_status"] == "OFF":
-                                if zone["occupied_since"] is None:
-                                    zone["occupied_since"] = now
-                                    zone["pending_on"] = True
-                                    logger.debug(f"[OCCUPIED] Zone {z_name} mulai terdeteksi")
+                    if count > 0:
+                        zone["empty_since"] = None
+                        zone["pending_off"] = False
 
                                 if is_overridden:
                                     logger.debug(f"[OVERRIDE] Skipping auto ON for Zone {z_name} (Relay {relay_ch})")
@@ -156,28 +169,20 @@ class DecisionEngine:
                                 if elapsed >= self.delay_on_light:
                                     cur.execute("SELECT relay_channel FROM light_controls WHERE zone_id = %s LIMIT 1", (z_id,))
                                     relay_row = cur.fetchone()
-                                    relay_channel = relay_row[0] if relay_row and relay_row[0] is not None else 1
                                     zone["relay_channel"] = int(relay_channel)
 
                                     if (str(room_id), int(relay_channel)) in self._manual_overrides:
                                         logger.debug(f"[OVERRIDE] Skipping auto ON for Zone {z_name} (Relay {relay_channel})")
                                         continue
 
-                                    mqtt_commander.send_light_command(
-                                        room_id=room_id, relay_channel=relay_channel, command="ON",
-                                        zone_id=z_id, zone_name=z_name, source="ai_decision"
-                                    )
-                                    zone["current_status"] = "ON"
-                                    zone["occupied_since"] = None
-                                    zone["pending_on"] = False
+                                )
+                                zone["current_status"] = "ON"
+                                zone["occupied_since"] = None
+                                zone["pending_on"] = False
 
-                                    cur.execute("UPDATE light_controls SET light_status = 'ON', updated_at = NOW() WHERE zone_id = %s", (z_id,))
-                                    conn.commit()
-                                    logger.info(f"🟢 Lampu ON - Zone '{z_name}' (Relay {relay_channel})")
-
-                        else:
-                            zone["occupied_since"] = None
-                            zone["pending_on"] = False
+                                cur.execute("UPDATE light_controls SET light_status = 'ON', updated_at = NOW() WHERE zone_id = %s", (z_id,))
+                                conn.commit()
+                                logger.info(f"🟢 Lampu ON - Zone '{z_name}' (Relay {relay_channel}) setelah terisi {elapsed:.1f}s")
 
                             # Always track empty_since even during override or while OFF
                             if zone["empty_since"] is None:
@@ -204,67 +209,74 @@ class DecisionEngine:
                                         logger.debug(f"[OVERRIDE] Skipping auto OFF for Zone {z_name} (Relay {relay_channel})")
                                         continue
 
-                                    mqtt_commander.send_light_command(
-                                        room_id=room_id, relay_channel=relay_channel, command="OFF",
-                                        zone_id=z_id, zone_name=z_name, source="ai_decision"
-                                    )
-                                    zone["current_status"] = "OFF"
-                                    zone["empty_since"] = None
-                                    zone["pending_off"] = False
+                            if elapsed >= self.delay_off_seconds:
+                                cur.execute("SELECT relay_channel FROM light_controls WHERE zone_id = %s LIMIT 1", (z_id,))
+                                relay_row = cur.fetchone()
+                                relay_channel = relay_row[0] if relay_row and relay_row[0] is not None else 1
 
-                                    cur.execute("UPDATE light_controls SET light_status = 'OFF', updated_at = NOW() WHERE zone_id = %s", (z_id,))
-                                    conn.commit()
-                                    logger.info(f"🔴 Lampu OFF - Zone '{z_name}' (Relay {relay_channel})")
+                                command_dispatched[0] = True
+                                mqtt_commander.send_light_command(
+                                    room_id=room_id, relay_channel=relay_channel, command="OFF",
+                                    zone_id=z_id, zone_name=z_name, source="ai_decision"
+                                )
+                                zone["current_status"] = "OFF"
+                                zone["empty_since"] = None
+                                zone["pending_off"] = False
 
-                    # ── AC logic ─────────────────────────────────────────────────
-                    ac_state = self.ac_states.get(room_id)
-                    if ac_state is not None:
-                        ac_state.setdefault("occupied_since", None)
-                        ac_state.setdefault("empty_since", None)
-                        ac_state.setdefault("last_turned_off", None)
+                                cur.execute("UPDATE light_controls SET light_status = 'OFF', updated_at = NOW() WHERE zone_id = %s", (z_id,))
+                                conn.commit()
+                                logger.info(f"🔴 Lampu OFF - Zone '{z_name}' (Relay {relay_channel}) setelah kosong {elapsed:.1f}s")
 
-                        if room_occupied:
-                            ac_state["empty_since"] = None
+                # ── AC logic ─────────────────────────────────────────────────
+                ac_state = self.ac_states.get(room_id)
+                if ac_state is not None:
+                    ac_state.setdefault("occupied_since", None)
+                    ac_state.setdefault("empty_since", None)
+                    ac_state.setdefault("last_turned_off", None)
 
-                            if ac_state["current_status"] == "OFF":
-                                if ac_state["occupied_since"] is None:
-                                    ac_state["occupied_since"] = now
+                    if room_occupied:
+                        ac_state["empty_since"] = None
 
-                                elapsed_occ = now - ac_state["occupied_since"]
+                        if ac_state["current_status"] == "OFF":
+                            if ac_state["occupied_since"] is None:
+                                ac_state["occupied_since"] = now
 
-                                if elapsed_occ >= self.delay_on_ac_seconds:
-                                    last_off = ac_state.get("last_turned_off")
-                                    if last_off is not None:
-                                        time_since_off = now - last_off
-                                        if time_since_off < self.compressor_protection_seconds:
-                                            logger.info(
-                                                f"🛡️ [AC] Compressor protection active for room {room_id} "
-                                                f"({time_since_off:.0f}s / {self.compressor_protection_seconds:.0f}s)"
-                                            )
-                                        else:
-                                            self._turn_ac_on(room_id, ac_state, cur, conn)
+                            elapsed_occ = now - ac_state["occupied_since"]
+
+                            if elapsed_occ >= self.delay_on_ac_seconds:
+                                last_off = ac_state.get("last_turned_off")
+                                if last_off is not None:
+                                    time_since_off = now - last_off
+                                    if time_since_off < self.compressor_protection_seconds:
+                                        logger.info(
+                                            f"🛡️ [AC] Compressor protection active for room {room_id} "
+                                            f"({time_since_off:.0f}s / {self.compressor_protection_seconds:.0f}s)"
+                                        )
                                     else:
-                                        self._turn_ac_on(room_id, ac_state, cur, conn)
+                                        self._turn_ac_on(room_id, ac_state, cur, conn, command_dispatched)
+                                else:
+                                    self._turn_ac_on(room_id, ac_state, cur, conn, command_dispatched)
 
-                        else:
-                            ac_state["occupied_since"] = None
+                    else:
+                        ac_state["occupied_since"] = None
 
-                            if ac_state["current_status"] == "ON":
-                                if ac_state["empty_since"] is None:
-                                    ac_state["empty_since"] = now
+                        if ac_state["current_status"] == "ON":
+                            if ac_state["empty_since"] is None:
+                                ac_state["empty_since"] = now
 
-                                elapsed_empty = now - ac_state["empty_since"]
-                                if elapsed_empty >= self.delay_off_seconds:
-                                    self._turn_ac_off(room_id, ac_state, cur, conn, now)
+                            elapsed_empty = now - ac_state["empty_since"]
+                            if elapsed_empty >= self.delay_off_seconds:
+                                self._turn_ac_off(room_id, ac_state, cur, conn, now, command_dispatched)
 
-            except Exception as e:
-                logger.error(f"❌ Process inference error: {e}")
-            finally:
-                if conn:
-                    from app.zona_loader import release_connection
-                    release_connection(conn)
+        except Exception:
+            failed = True
+            raise
+        finally:
+            if conn:
+                from app.zona_loader import release_connection
+                release_connection(conn, close=failed)
 
-    def _turn_ac_on(self, room_id, ac_state, cur, conn):
+    def _turn_ac_on(self, room_id, ac_state, cur, conn, command_dispatched):
         """Issue AC ON command and update internal + DB state."""
         cur.execute(
             "SELECT COALESCE(temperature_setting, 24) FROM ac_controls WHERE room_id = %s LIMIT 1",
@@ -273,6 +285,7 @@ class DecisionEngine:
         temp_row = cur.fetchone()
         temperature = float(temp_row[0]) if temp_row else 24.0
 
+        command_dispatched[0] = True
         mqtt_commander.send_ac_command(
             room_id=room_id, command="ON",
             temperature=temperature, source="ai_decision"
@@ -287,8 +300,9 @@ class DecisionEngine:
         conn.commit()
         logger.info(f"❄️ AC ON - Room {room_id} (T={temperature}°C)")
 
-    def _turn_ac_off(self, room_id, ac_state, cur, conn, now: float):
+    def _turn_ac_off(self, room_id, ac_state, cur, conn, now: float, command_dispatched):
         """Issue AC OFF command, record last_turned_off for compressor protection, update DB."""
+        command_dispatched[0] = True
         mqtt_commander.send_ac_command(
             room_id=room_id, command="OFF",
             temperature=None, source="ai_decision"

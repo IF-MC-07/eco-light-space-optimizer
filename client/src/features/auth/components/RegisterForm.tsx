@@ -56,14 +56,14 @@ export function RegisterForm() {
 
   return (
     <div className="w-full">
-      <div className="text-center mb-8">
-        <div className="w-60 h-60 flex items-center justify-center mx-auto">
-          <img src="/images/Logo Eco-Light.png" alt="Logo" />
+      <div className="text-center mb-4 md:mb-8">
+        <div className="w-28 h-28 sm:w-40 sm:h-40 md:w-60 md:h-60 flex items-center justify-center mx-auto">
+          <img src="/images/Logo Eco-Light.png" alt="Logo" className="w-full h-full object-contain" />
         </div>
-        <h2 className="font-heading text-3xl font-bold text-secondary-dark mb-2">Create Account</h2>
+        <h2 className="font-heading text-2xl md:text-3xl font-bold text-secondary-dark mb-1 md:mb-2">Create Account</h2>
       </div>
 
-      <form className="space-y-5" onSubmit={handleSubmit}>
+      <form className="space-y-3 md:space-y-5" onSubmit={handleSubmit}>
         <AuthAlert variant="error" message={localError || error} onDismiss={() => setLocalError(null)} />
         <AuthAlert variant="success" message={successMsg} />
         <Input
@@ -93,7 +93,7 @@ export function RegisterForm() {
           onChange={(e: any) => setEmail(e.target.value)}
         />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-5">
           <Input
             label="PASSWORD"
             type="password"
@@ -138,7 +138,7 @@ export function RegisterForm() {
         <Button 
           type="submit"
           disabled={loading}
-          className={`w-full text-white py-6 text-sm rounded-md shadow-sm transition-all mt-6 flex items-center justify-center space-x-2 ${
+          className={`w-full text-white py-4 md:py-6 text-sm rounded-md shadow-sm transition-all mt-4 md:mt-6 flex items-center justify-center space-x-2 ${
             agreedToTerms
               ? 'bg-primary hover:bg-primary-dark'
               : 'bg-neutral-300 cursor-not-allowed opacity-60'
@@ -149,7 +149,7 @@ export function RegisterForm() {
         </Button>
       </form>
 
-      <p className="text-center text-sm font-medium text-secondary-light mt-8">
+      <p className="text-center text-sm font-medium text-secondary-light mt-5 md:mt-8">
         Already have an account?{" "}
         <a href="login" className="font-bold text-primary hover:text-primary-dark transition-colors">
           Sign In

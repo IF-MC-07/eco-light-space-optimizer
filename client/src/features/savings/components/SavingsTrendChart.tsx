@@ -50,8 +50,8 @@ export function SavingsTrendChart({ filters }: SavingsTrendChartProps) {
   }, [trendData]);
 
   return (
-    <Card className="min-h-[400px] flex flex-col border-transparent bg-[#F5F7F5] shadow-sm">
-      <CardHeader className="pb-2 flex flex-row items-center justify-between px-6 pt-6">
+    <Card className="min-h-[320px] xl:min-h-[400px] flex flex-col border-transparent bg-[#F5F7F5] shadow-sm">
+      <CardHeader className="pb-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 sm:px-6 pt-5 sm:pt-6">
         <div>
           <CardTitle className="text-lg text-black font-heading font-bold">
             Energy Consumption Trend & Baseline
@@ -61,7 +61,7 @@ export function SavingsTrendChart({ filters }: SavingsTrendChartProps) {
           </p>
         </div>
         {trendData.length > 0 && !isLoading && !isError && (
-          <div className="flex items-center space-x-4 text-[10px] font-bold text-secondary uppercase tracking-widest">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-[10px] font-bold text-secondary uppercase tracking-widest shrink-0">
             <div className="flex items-center">
               <span className="w-2.5 h-2.5 rounded-full bg-primary-dark mr-1.5"></span>
               Actual Consumption
@@ -91,7 +91,7 @@ export function SavingsTrendChart({ filters }: SavingsTrendChartProps) {
             description="No energy readings recorded for the selected date range."
           />
         ) : (
-          <div className="h-[280px] w-full">
+          <div className="h-[220px] sm:h-[260px] xl:h-[280px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={formattedData} margin={{ top: 10, right: 30, left: 30, bottom: 0 }}>
                 <defs>

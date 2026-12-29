@@ -3,6 +3,10 @@
 import json
 import logging
 import secrets
+import functools
+import time
+import threading
+from contextlib import contextmanager
 from typing import Any, Dict, List, Optional, Tuple
 
 import psycopg2
@@ -23,17 +27,48 @@ def generate_custom_id(prefix: str) -> str:
     """Generate ID matching pattern: PREFIX-8randomhex (e.g., OCC-a1b2c3d4)."""
     return f"{prefix.upper()}-{secrets.token_hex(4)}"
 
+def _timed(fn):
+    @functools.wraps(fn)
+    def wrapper(self, *args, **kwargs):
+        t0 = time.perf_counter()
+        try:
+            return fn(self, *args, **kwargs)
+        finally:
+            d = time.perf_counter() - t0
+            if d > 1.0:
+                logger.warning(f"⏱ DSLB repo.{fn.__name__} {d:.1f}s")
+    return wrapper
 
 class DslbRepository:
     """Raw SQL repository for room occupancy, status history, and recommendation logs."""
 
     def __init__(self, get_conn_fn=get_db_connection, release_conn_fn=release_connection):
+        self._local = threading.local()
         self._get_conn = get_conn_fn
         self._release_conn = release_conn_fn
+    @contextmanager
+    def cycle_connection(self):
+        """Satu koneksi dipakai bersama oleh semua operasi dalam satu siklus (per utas)."""
+        conn = self._get_conn()
+        self._local.shared = conn
+        try:
+            yield
+        finally:
+            self._local.shared = None
+            self._release_conn(conn)
 
+    def _acquire(self):
+        shared = getattr(self._local, "shared", None)
+        return shared if shared is not None else self._get_conn()
+
+    def _release(self, conn):
+        if conn is not getattr(self._local, "shared", None):
+            self._release_conn(conn)
+
+    @_timed
     def fetch_rooms(self) -> List[Dict[str, Any]]:
         """Fetch all ACTIVE rooms with DSLB-relevant columns."""
-        conn = self._get_conn()
+        conn = self._acquire()
         try:
             with conn.cursor(cursor_factory=psycopg2.extras.DictCursor) as cur:
                 cur.execute(
@@ -62,14 +97,15 @@ class DslbRepository:
                     )
                 return result
         finally:
-            self._release_conn(conn)
+            self._release(conn)
 
+    @_timed
     def fetch_active_camera_map(self) -> Dict[str, str]:
         """Fetch room_id -> camera_id mapping for active cameras.
         
         Status is compared case-insensitively against 'aktif' and 'active'.
         """
-        conn = self._get_conn()
+        conn = self._acquire()
         try:
             with conn.cursor() as cur:
                 cur.execute(
@@ -83,15 +119,16 @@ class DslbRepository:
                 rows = cur.fetchall()
                 return {row[0]: row[1] for row in rows}
         finally:
-            self._release_conn(conn)
+            self._release(conn)
 
+    @_timed
     def fetch_simulated_counts(self) -> Dict[str, Tuple[int, float]]:
         """Fetch room_id -> (person_count, age_seconds) for simulated rooms.
         
         Age is calculated in SQL using NOW() - updated_at to stay independent
         of process clock differences.
         """
-        conn = self._get_conn()
+        conn = self._acquire()
         try:
             with conn.cursor() as cur:
                 cur.execute(
@@ -109,11 +146,12 @@ class DslbRepository:
                     result[room_id] = (count, max(0.0, age))
                 return result
         finally:
-            self._release_conn(conn)
+            self._release(conn)
 
+    @_timed
     def upsert_current(self, row: Dict[str, Any]) -> None:
         """Upsert current occupancy status for a room in a single transaction."""
-        conn = self._get_conn()
+        conn = self._acquire()
         try:
             status = row.get("confirmed_status", "Tidak tersedia")
             is_special = status in SPECIAL_STATUSES
@@ -174,8 +212,9 @@ class DslbRepository:
             conn.rollback()
             raise
         finally:
-            self._release_conn(conn)
+            self._release(conn)
 
+    @_timed
     def insert_history(
         self,
         room_id: str,
@@ -185,7 +224,7 @@ class DslbRepository:
         reason: str = "status_change",
     ) -> None:
         """Insert status transition or heartbeat record into room_occupancy_status."""
-        conn = self._get_conn()
+        conn = self._acquire()
         try:
             is_special = status in SPECIAL_STATUSES
             final_count = None if is_special else person_count
@@ -215,11 +254,12 @@ class DslbRepository:
             conn.rollback()
             raise
         finally:
-            self._release_conn(conn)
+            self._release(conn)
 
+    @_timed
     def insert_reco_log(self, room_id: str, recommendations: List[Dict[str, Any]]) -> None:
         """Insert recommendation log entry with ordered JSONB recommendations."""
-        conn = self._get_conn()
+        conn = self._acquire()
         try:
             reco_log_id = generate_custom_id("REC")
             reco_json = json.dumps(recommendations)
@@ -244,5 +284,5 @@ class DslbRepository:
             conn.rollback()
             raise
         finally:
-            self._release_conn(conn)
+            self._release(conn)
 

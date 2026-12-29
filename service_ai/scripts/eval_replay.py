@@ -186,12 +186,14 @@ def count_boxes_under_rules(
     polygon: Any,
     width: float,
     edge: float = DEFAULT_EDGE,
+    point: str = "kaki",
 ) -> Dict[str, int]:
     """Menghitung jumlah kotak deteksi/label di bawah 3 aturan:
 
     1. frame_penuh: semua kotak dihitung.
     2. roi: kotak dihitung bila titik kaki ((x1+x2)/2, y2) berada di dalam atau pada batas poligon.
     3. roi_tepi: seperti roi, tetapi kotak dengan x1 <= edge atau x2 >= width - edge dibuang.
+    point: 'kaki' = ((x1+x2)/2, y2); 'pusat' = ((x1+x2)/2, (y1+y2)/2) seperti hitung_per_zona di sistem terpasang.
     """
     import cv2
 
@@ -201,8 +203,11 @@ def count_boxes_under_rules(
 
     for box in boxes:
         x1, y1, x2, y2 = box
-        foot_pt = ((x1 + x2) / 2.0, float(y2))
-        dist = cv2.pointPolygonTest(polygon, foot_pt, True)
+        if point == "pusat":
+            test_pt = ((x1 + x2) / 2.0, (y1 + y2) / 2.0)
+        else:
+            test_pt = ((x1 + x2) / 2.0, float(y2))
+        dist = cv2.pointPolygonTest(polygon, test_pt, True)
         is_in_poly = dist >= 0.0
 
         if is_in_poly:
@@ -225,6 +230,7 @@ def evaluate_image_rules(
     ref_size: Optional[Tuple[int, int]],
     active_rules: Sequence[str],
     edge: float = DEFAULT_EDGE,
+    point: str = "kaki",
 ) -> Dict[str, Optional[int]]:
     """Menghitung jumlah kotak untuk aturan yang aktif.
 
@@ -239,7 +245,9 @@ def evaluate_image_rules(
         res["frame_penuh"] = len(boxes)
 
     if matches_ref:
-        poly_counts = count_boxes_under_rules(boxes, polygon, width=float(img_width), edge=edge)
+        poly_counts = count_boxes_under_rules(
+            boxes, polygon, width=float(img_width), edge=edge, point=point
+        )
         if "roi" in active_rules:
             res["roi"] = poly_counts["roi"]
         if "roi_tepi" in active_rules:
@@ -894,6 +902,18 @@ def create_parser() -> argparse.ArgumentParser:
         choices=["frame_penuh", "roi", "roi_tepi"],
         help="Aturan hitungan yang digunakan untuk akurasi status ruangan dan matriks konfusi (default: frame_penuh)",
     )
+    parser.add_argument(
+        "--pred-point",
+        default="kaki",
+        choices=["kaki", "pusat"],
+        help="Titik uji kotak PREDIKSI terhadap ROI (kotak label selalu memakai titik kaki).",
+    )
+    parser.add_argument(
+        "--gt-point",
+        default="kaki",
+        choices=["kaki", "pusat"],
+        help="Titik uji kotak LABEL terhadap ROI (bawaan: kaki, seperti Tabel 41).",
+    )
     parser.add_argument("--limit", default=None, type=int, help="Batasi pemrosesan pada N gambar pertama")
     parser.add_argument(
         "--device",
@@ -1071,6 +1091,7 @@ def main(args_list: Optional[Sequence[str]] = None) -> int:
             ref_size=ref_size,
             active_rules=active_rules,
             edge=edge,
+            point=args.gt_point,
         )
 
         for r in active_rules:
@@ -1107,6 +1128,7 @@ def main(args_list: Optional[Sequence[str]] = None) -> int:
                 ref_size=ref_size,
                 active_rules=active_rules,
                 edge=edge,
+                point=args.pred_point,
             )
 
             c_low = cfg.lower()

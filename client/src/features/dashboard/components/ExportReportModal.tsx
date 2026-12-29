@@ -110,24 +110,24 @@ export function ExportReportModal({ isOpen, onClose, reportType = 'dashboard' }:
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-sm p-4">
       <div 
-        className="bg-white rounded-3xl shadow-2xl w-full max-w-[460px] overflow-hidden flex flex-col p-8 relative animate-in fade-in zoom-in-95 duration-200"
+        className="bg-white rounded-3xl shadow-2xl w-full max-w-[460px] max-h-[90vh] overflow-y-auto flex flex-col p-5 sm:p-8 relative animate-in fade-in zoom-in-95 duration-200"
         role="dialog"
         aria-modal="true"
       >
         {/* Header */}
-        <div className="flex justify-between items-start mb-7">
-          <div className="flex items-center space-x-4">
-            <div className="w-12 h-12 bg-[#86EFAC] text-primary-dark rounded-xl flex items-center justify-center">
-              <Download className="w-6 h-6" />
+        <div className="flex justify-between items-start gap-3 mb-6 sm:mb-7">
+          <div className="flex items-center space-x-3 sm:space-x-4 min-w-0">
+            <div className="w-11 h-11 sm:w-12 sm:h-12 bg-[#86EFAC] text-primary-dark rounded-xl flex items-center justify-center shrink-0">
+              <Download className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
-            <div>
-              <h2 className="font-heading text-2xl font-bold text-secondary-dark">Export Report</h2>
+            <div className="min-w-0">
+              <h2 className="font-heading text-xl sm:text-2xl font-bold text-secondary-dark">Export Report</h2>
               <p className="text-xs text-secondary-light font-medium capitalize mt-0.5">{reportType} data</p>
             </div>
           </div>
           <button 
             onClick={onClose}
-            className="text-secondary-dark hover:text-primary transition-colors p-1"
+            className="text-secondary-dark hover:text-primary transition-colors p-1 min-w-[44px] min-h-[44px] xl:min-w-0 xl:min-h-0 flex items-center justify-center shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -137,13 +137,13 @@ export function ExportReportModal({ isOpen, onClose, reportType = 'dashboard' }:
           {/* Format */}
           <div>
             <label className="text-[11px] font-bold text-secondary-dark uppercase tracking-widest block mb-3">Format</label>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {(["PDF", "CSV", "EXCEL"] as const).map((f) => (
                 <button
                   key={f}
                   onClick={() => setFormat(f)}
                   className={cn(
-                    "py-3 rounded-lg text-sm font-bold transition-all border-2",
+                    "py-3 min-h-[44px] xl:min-h-0 rounded-lg text-sm font-bold transition-all border-2",
                     format === f 
                       ? "border-primary-dark bg-[#F0FDF4] text-primary-dark" 
                       : "border-transparent bg-[#F1F5F9] text-secondary-dark hover:bg-[#E2E8F0]"
@@ -161,7 +161,7 @@ export function ExportReportModal({ isOpen, onClose, reportType = 'dashboard' }:
               <Calendar className="w-3.5 h-3.5" />
               Date Range
             </label>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {/* Start Date */}
               <div className="flex flex-col gap-1.5">
                 <span className="text-[10px] font-semibold text-secondary-light uppercase tracking-wider">From</span>
@@ -211,7 +211,7 @@ export function ExportReportModal({ isOpen, onClose, reportType = 'dashboard' }:
                     setDateFrom(from);
                     setDateTo(todayStr);
                   }}
-                  className="px-3 py-1 text-[11px] font-bold rounded-full bg-[#F1F5F9] text-secondary-dark hover:bg-[#E2E8F0] transition-colors border border-transparent hover:border-primary/30"
+                  className="px-3 py-1 min-h-[44px] xl:min-h-0 text-[11px] font-bold rounded-full bg-[#F1F5F9] text-secondary-dark hover:bg-[#E2E8F0] transition-colors border border-transparent hover:border-primary/30"
                 >
                   {label}
                 </button>
@@ -232,17 +232,17 @@ export function ExportReportModal({ isOpen, onClose, reportType = 'dashboard' }:
         </div>
 
         {/* Actions */}
-        <div className="flex items-center space-x-4 mt-7">
+        <div className="flex items-center gap-3 sm:gap-4 mt-6 sm:mt-7">
           <button 
             onClick={onClose}
-            className="flex-1 bg-[#E2E8F0] hover:bg-[#CBD5E1] text-secondary-dark py-4 rounded-xl text-sm font-bold transition-colors"
+            className="flex-1 min-h-[44px] xl:min-h-0 bg-[#E2E8F0] hover:bg-[#CBD5E1] text-secondary-dark py-4 rounded-xl text-sm font-bold transition-colors"
           >
             Cancel
           </button>
           <Button 
             onClick={handleDownload}
             disabled={isDownloading || !!dateError}
-            className="flex-[2] bg-primary-dark hover:bg-primary text-white py-4 rounded-xl text-sm font-bold transition-colors flex items-center justify-center space-x-2 shadow-sm disabled:opacity-50"
+            className="flex-[2] min-h-[44px] xl:min-h-0 bg-primary-dark hover:bg-primary text-white py-4 rounded-xl text-sm font-bold transition-colors flex items-center justify-center space-x-2 shadow-sm disabled:opacity-50"
           >
             <Download className="w-4 h-4" />
             <span>{isDownloading ? "Downloading..." : "Download"}</span>

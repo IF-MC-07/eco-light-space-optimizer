@@ -15,8 +15,8 @@ export function RoomStats({ rooms }: RoomStatsProps) {
   const efficiency = totalRooms ? Math.round((activeRooms / totalRooms) * 100) : 0;
 
   return (
-    <div className="w-full bg-[#F8FAFC] border border-neutral-border rounded-xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-      <div className="flex flex-col ml-2">
+    <div className="w-full bg-[#F8FAFC] border border-neutral-border rounded-xl p-4 sm:p-6 flex flex-col xl:flex-row xl:items-center justify-between gap-6">
+      <div className="flex flex-col xl:ml-2">
         <p className="text-[10px] font-bold text-secondary uppercase tracking-widest mb-1">Efficiency Score</p>
         <div className="flex items-baseline">
           <h2 className="text-5xl font-heading font-black text-primary-dark">{efficiency}%</h2>
@@ -26,8 +26,8 @@ export function RoomStats({ rooms }: RoomStatsProps) {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-4">
-        <div className="bg-white rounded-lg p-4 flex items-center gap-4 w-40 shadow-sm border border-neutral-border">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:flex xl:flex-wrap xl:items-center gap-3 sm:gap-4">
+        <div className="bg-white rounded-lg p-4 flex items-center gap-4 w-full xl:w-40 shadow-sm border border-neutral-border">
           <div className="w-10 h-10 rounded-md bg-blue-100 flex items-center justify-center text-blue-700 shrink-0">
             <DoorOpen size={20} />
           </div>
@@ -37,7 +37,7 @@ export function RoomStats({ rooms }: RoomStatsProps) {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg p-4 flex items-center gap-4 w-40 shadow-sm border border-neutral-border">
+        <div className="bg-white rounded-lg p-4 flex items-center gap-4 w-full xl:w-40 shadow-sm border border-neutral-border">
           <div className="w-10 h-10 rounded-md bg-[#bbf7d0] flex items-center justify-center text-primary shrink-0">
             <DoorOpen size={20} />
           </div>
@@ -47,7 +47,7 @@ export function RoomStats({ rooms }: RoomStatsProps) {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg p-4 flex items-center gap-4 w-44 shadow-sm border border-neutral-border">
+        <div className="bg-white rounded-lg p-4 flex items-center gap-4 w-full xl:w-44 shadow-sm border border-neutral-border">
           <div className="w-10 h-10 rounded-md bg-green-100 flex items-center justify-center text-green-700 shrink-0">
             <Users size={20} />
           </div>
@@ -57,7 +57,7 @@ export function RoomStats({ rooms }: RoomStatsProps) {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg p-4 flex items-center gap-4 w-44 shadow-sm border border-neutral-border">
+        <div className="bg-white rounded-lg p-4 flex items-center gap-4 w-full xl:w-44 shadow-sm border border-neutral-border">
           <div className="w-10 h-10 rounded-md bg-red-100 flex items-center justify-center text-red-700 shrink-0">
             <MonitorOff size={20} />
           </div>
